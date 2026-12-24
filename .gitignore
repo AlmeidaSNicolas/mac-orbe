@@ -1,0 +1,36 @@
+# Build
+build/
+DerivedData/
+*.ipa
+*.dSYM/
+
+# Xcode, per user
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+
+# macOS
+.DS_Store
+
+# Secrets and signing (never commit)
+.env
+.env.*
+*.p12
+*.cer
+*.key
+*.pem
+*.mobileprovision
+*.provisionprofile
+
+# Local AI assistant and editor settings
+.claude/
+CLAUDE.local.md
+.vscode/
+.idea/
+
+# Video project
+node_modules/
+Video/output/
+Video/musica/*.wav
+Video/final/*.mp4
+Documentation/previa-*.png

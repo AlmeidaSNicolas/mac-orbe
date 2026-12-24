@@ -1,0 +1,10 @@
+#!/bin/bash
+# Envia uma atividade de agente para o Notch (somente neste Mac).
+# Uso: notch-event <status> <título> [origem] [projeto]
+#   status: running | waiting | processing | done | error
+# Exemplo: notch-event done "Implementação concluída." "Claude Code" "Meu projeto"
+STATUS="${1:-running}"; TITLE="${2:-}"; SOURCE="${3:-Agente}"; PROJECT="${4:-$(basename "$PWD")}"
+PORT="${NOTCH_PORT:-47821}"
+esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\n'; }
+curl -s -m 2 -X POST "http://127.0.0.1:$PORT/event" -H 'Content-Type: application/json' \
+  -d "{\"source\":\"$(esc "$SOURCE")\",\"status\":\"$(esc "$STATUS")\",\"title\":\"$(esc "$TITLE")\",\"project\":\"$(esc "$PROJECT")\",\"path\":\"$(esc "$PWD")\",\"bundleId\":\"$(esc "${__CFBundleIdentifier:-}")\"}" >/dev/null 2>&1 || true

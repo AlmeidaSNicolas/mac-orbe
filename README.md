@@ -1,0 +1,328 @@
+<p align="center">
+  <img src="Documentation/midia/capa.png" alt="Mac Otto" width="760">
+</p>
+
+<h1 align="center">Mac Otto</h1>
+
+<p align="center">
+  <b>A little guy named Otto lives in your MacBook's notch.</b><br>
+  Move your cursor to the top of the screen and he opens up.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-15%2B-0B0D0C" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-FF5A4F" alt="Swift, SwiftUI and AppKit">
+  <img src="https://img.shields.io/badge/dependencies-none-2AC84D" alt="No dependencies">
+  <img src="https://img.shields.io/badge/license-MIT-FFC42A" alt="MIT license">
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="#português">Português</a>
+</p>
+
+![Mac Otto opening](Documentation/midia/demo.gif)
+
+▶️ [Watch the launch video](Documentation/midia/mac-otto.mp4) (44 seconds, with sound)
+
+Mac Otto is a native macOS app that turns the notch into a small control center: music, calendar, files, timer, notes and your favorite apps. It is open source. Change it, improve it, make your own Otto.
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Install](#install)
+- [How to use it](#how-to-use-it)
+- [Make it yours with AI](#make-it-yours-with-ai)
+- [Project structure](#project-structure)
+- [Connect your coding agent](#connect-your-coding-agent)
+- [Privacy](#privacy)
+- [Known limits](#known-limits)
+- [Contributing](#contributing)
+
+## What it does
+
+| Page | What you get |
+|---|---|
+| **Home** | Spotify and Apple Music player, cards for Claude, ChatGPT, WhatsApp and Discord, calendar, and an app shelf |
+| **Focus** | Timer, battery, CPU, memory, coding agents and notes |
+| **Meeting** | Your talking points in large type, right below the camera, with auto-scroll |
+| **Files** | File tray, clipboard history (off until you turn it on) and camera mirror |
+
+**And Otto?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
+
+| Home | Focus |
+|---|---|
+| ![Home](Documentation/midia/shot-inicio.png) | ![Focus](Documentation/midia/shot-foco.png) |
+| **Meeting** | **Files** |
+| ![Meeting](Documentation/midia/shot-reuniao.png) | ![Files](Documentation/midia/shot-arquivos.png) |
+
+> The app interface is in Portuguese for now. Translating it is a great first contribution, and there is a ready-made prompt for it below.
+
+## Install
+
+You need a Mac with macOS 15 or later and Xcode 16 or later. A MacBook with a notch is ideal. On other screens, Otto draws an island at the top.
+
+```bash
+git clone https://github.com/fhecout/mac-otto.git
+```
+
+```bash
+cd mac-otto && ./Scripts/build.sh --install --open
+```
+
+Prefer not to use git? Click **Code > Download ZIP**, unzip it, open Terminal in the folder and run `./Scripts/build.sh --install --open`.
+
+The script builds the app, installs it in `~/Applications/Mac Otto.app` and opens it. There is no prebuilt download yet, because the app is not notarized by Apple.
+
+## How to use it
+
+- **Open:** move the cursor to the notch. Move it away and the panel closes. `Esc` also closes it.
+- **Pin:** click the pin, or pull the top bar down.
+- **Change page:** swipe sideways on the trackpad.
+- **Edit widgets:** click the grid icon.
+- **Keep a file:** drag it to the notch. Only a reference is stored, so removing it from the tray never deletes or moves the original.
+- **More options:** right-click the notch.
+
+| Shortcut | Action | Shortcut | Action |
+|---|---|---|---|
+| `⌃⌥N` | Open | `⌃⌥O` | New note |
+| `⌃⌥M` | Music | `⌃⌥T` | Timer |
+| `⌃⌥C` | Calendar | `⌃⌥P` | Pin |
+| `⌃⌥B` | File tray | | |
+
+You can change every shortcut in Settings.
+
+## Make it yours with AI
+
+![Different Ottos](Documentation/midia/your-otto.gif)
+
+You don't need to know Swift. Download the project, open the folder in an AI coding tool (Claude Code, Codex, Cursor or another one) and paste a prompt.
+
+**Start here**
+
+```text
+This is Mac Otto, a native macOS app in Swift, SwiftUI and AppKit that lives in the MacBook notch.
+Read README.md and Documentation/MANUTENCAO.md first. Then explain in simple words how the project
+is organized and suggest three small improvements I could make. Do not change any file yet.
+```
+
+**Change how Otto looks**
+
+```text
+In Notch/DesignSystem/Otto.swift, make Otto [purple, with three eyes and a small top hat].
+Keep his blinking, the eyes that follow the cursor and the jump on click.
+Build with ./Scripts/build.sh --install --open and fix any error until it opens.
+```
+
+**Create a widget**
+
+```text
+Create a new widget for Mac Otto that [counts how many glasses of water I drank today].
+Follow the pattern of the files in Notch/Widgets, register it in WidgetRegistry.swift and add any
+new Swift file to Notch.xcodeproj. Use only public Apple APIs, with no external libraries, no
+account and no network. Save data locally. Then build with ./Scripts/build.sh --install --open.
+```
+
+**Translate the app**
+
+```text
+The Mac Otto interface is written in Portuguese. Move all user-facing text to a String Catalog,
+keep Portuguese and add [English]. The app must follow the system language.
+Do not change any behavior. Build it and list everything you translated.
+```
+
+**Rules worth adding to any prompt:** no private APIs, no telemetry, ask for a permission only when the user turns the feature on, and never delete original files from the tray.
+
+## Project structure
+
+The internal names are still `Notch`, the first name of the project.
+
+```text
+Notch/
+├── App/            Startup, menu bar and welcome window
+├── Core/           Window, states, mouse and screens
+├── DesignSystem/   Colors, shapes, materials and Otto (Otto.swift)
+├── Motion/         Durations, springs and transitions
+├── Persistence/    Local storage
+├── Resources/      App icon
+├── Services/       Music, audio, sounds
+├── Settings/       Preferences
+├── Views/          Open, closed and preview states
+└── Widgets/        One folder per widget
+Scripts/            Build, icon and coding-agent hooks
+Video/              Launch video, animated in code
+Documentation/      Technical notes (Portuguese)
+```
+
+Good places to start: `DesignSystem/Otto.swift` for the character, `Motion/SpringPresets.swift` for the feel of the animation and `Widgets/` for new features.
+
+## Connect your coding agent
+
+Any tool can send an event to Otto. He listens only on your own Mac.
+
+```bash
+./Scripts/notch-event done "Build finished" "Claude Code" "My project"
+```
+
+The statuses are `running`, `processing`, `waiting`, `done` and `error`. To connect Claude Code with its official hooks, see [`Documentation/AGENTES.md`](Documentation/AGENTES.md).
+
+## Privacy
+
+- No account, no server and no telemetry.
+- Your data stays in `~/Library/Application Support/Notch`.
+- Calendar, camera and automation permissions are requested only when you turn on the feature.
+- Clipboard history is off by default. Content marked as confidential, or coming from password managers, is ignored.
+- The only internet request is the Spotify album cover, while music is on.
+
+## Known limits
+
+- Music control works with Spotify and Apple Music only.
+- The music visualizer is decorative. It does not read the real audio.
+- The Discord buttons send keyboard shortcuts and need the Accessibility permission. The real mute state is not shown.
+- There is no prebuilt or notarized version.
+
+## Contributing
+
+1. Fork the repository and create a branch.
+2. Make your change and check that `./Scripts/build.sh` ends with `BUILD SUCCEEDED`.
+3. Open a pull request with a screenshot or a short video.
+
+Bugs and ideas are welcome in [Issues](https://github.com/fhecout/mac-otto/issues). Made a different Otto? Show it there too.
+
+## Why "Otto"?
+
+It comes from **Couto**, my last name. Kick out the C, swap the U for a T, and you get Otto.
+
+## License
+
+[MIT](LICENSE). Use it, change it and share it. Third-party notes are in [LICENSES.md](LICENSES.md).
+
+Made by [Felipe Couto](https://github.com/fhecout).
+
+---
+
+# Português
+
+<p>
+  <a href="#mac-otto">English</a> · <b>Português</b>
+</p>
+
+**Um bonequinho chamado Otto mora no notch do seu MacBook.** Leve o cursor até o topo da tela e ele abre.
+
+O Mac Otto é um aplicativo nativo para macOS que transforma o recorte da câmera em uma pequena central: música, calendário, arquivos, timer, notas e seus apps favoritos. O código é aberto. Mude, melhore e faça o seu próprio Otto.
+
+▶️ [Assista ao vídeo de lançamento](Documentation/midia/mac-otto.mp4) (44 segundos, com som)
+
+## O que ele faz
+
+| Página | O que tem |
+|---|---|
+| **Início** | Player do Spotify e do Apple Music, cartões de Claude, ChatGPT, WhatsApp e Discord, calendário e uma prateleira de apps |
+| **Foco** | Timer, bateria, processador, memória, agentes de código e notas |
+| **Reunião** | Sua pauta em letra grande, logo abaixo da câmera, com rolagem automática |
+| **Arquivos** | Bandeja de arquivos, histórico da área de transferência (desligado até você ligar) e espelho da câmera |
+
+**E o Otto?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
+
+## Instalar
+
+Você precisa de um Mac com macOS 15 ou mais novo e do Xcode 16 ou mais novo. O ideal é um MacBook com notch. Em outras telas, o Otto desenha uma ilha no topo.
+
+```bash
+git clone https://github.com/fhecout/mac-otto.git
+```
+
+```bash
+cd mac-otto && ./Scripts/build.sh --install --open
+```
+
+Não usa git? Clique em **Code > Download ZIP**, descompacte, abra o Terminal na pasta e rode `./Scripts/build.sh --install --open`.
+
+O script compila, instala em `~/Applications/Mac Otto.app` e abre. Ainda não há versão pronta para baixar, porque o aplicativo não é autenticado pela Apple.
+
+## Como usar
+
+- **Abrir:** leve o cursor até o notch. Tire o cursor e o painel fecha. `Esc` também fecha.
+- **Fixar:** clique no alfinete ou puxe a barra de cima para baixo.
+- **Trocar de página:** deslize para os lados no trackpad.
+- **Editar widgets:** clique no ícone de grade.
+- **Guardar um arquivo:** arraste até o notch. Só uma referência é guardada, então remover da bandeja nunca apaga nem move o original.
+- **Mais opções:** clique com o botão direito no notch.
+
+Atalhos: `⌃⌥N` abre, `⌃⌥M` música, `⌃⌥C` calendário, `⌃⌥B` bandeja, `⌃⌥O` nova nota, `⌃⌥T` timer e `⌃⌥P` fixa. Todos podem ser trocados em Configurações.
+
+## Mude com IA
+
+Você não precisa saber Swift. Baixe o projeto, abra a pasta em uma ferramenta de código com IA (Claude Code, Codex, Cursor ou outra) e cole um prompt.
+
+**Comece por aqui**
+
+```text
+Este é o Mac Otto, um aplicativo nativo para macOS em Swift, SwiftUI e AppKit que vive no notch do MacBook.
+Leia primeiro o README.md e o Documentation/MANUTENCAO.md. Depois me explique em palavras simples como o
+projeto é organizado e sugira três melhorias pequenas que eu possa fazer. Não altere nenhum arquivo ainda.
+```
+
+**Mude a aparência do Otto**
+
+```text
+Em Notch/DesignSystem/Otto.swift, deixe o Otto [roxo, com três olhos e uma cartola pequena].
+Mantenha a piscada, os olhos que seguem o cursor e o pulo ao clicar.
+Compile com ./Scripts/build.sh --install --open e corrija os erros até ele abrir.
+```
+
+**Crie um widget**
+
+```text
+Crie um widget novo para o Mac Otto que [conte quantos copos de água eu bebi hoje].
+Siga o padrão dos arquivos em Notch/Widgets, registre em WidgetRegistry.swift e adicione os arquivos
+Swift novos ao Notch.xcodeproj. Use só APIs públicas da Apple, sem bibliotecas externas, sem conta e
+sem rede. Salve os dados localmente. Depois compile com ./Scripts/build.sh --install --open.
+```
+
+**Traduza o aplicativo**
+
+```text
+A interface do Mac Otto está em português. Mova todos os textos visíveis para um String Catalog,
+mantenha o português e adicione [inglês]. O aplicativo deve seguir o idioma do sistema.
+Não mude nenhum comportamento. Compile e liste tudo o que você traduziu.
+```
+
+**Regras que valem para qualquer prompt:** nada de APIs privadas, nada de telemetria, pedir permissão só quando a pessoa ligar o recurso e nunca apagar arquivos originais da bandeja.
+
+## Ligue o seu agente de código
+
+Qualquer ferramenta pode mandar um evento para o Otto. Ele escuta apenas no seu próprio Mac.
+
+```bash
+./Scripts/notch-event done "Compilação concluída" "Claude Code" "Meu projeto"
+```
+
+Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`](Documentation/AGENTES.md). A arquitetura e as medições estão em [`Documentation/MANUTENCAO.md`](Documentation/MANUTENCAO.md).
+
+## Privacidade
+
+- Sem conta, sem servidor e sem telemetria.
+- Seus dados ficam em `~/Library/Application Support/Notch`.
+- As permissões de calendário, câmera e automação só são pedidas quando você liga o recurso.
+- O histórico da área de transferência vem desligado e ignora conteúdo confidencial e gerenciadores de senhas.
+- A única conexão com a internet é a capa do álbum do Spotify, quando a música está ativa.
+
+## Limites conhecidos
+
+- O controle de música funciona só com Spotify e Apple Music, e o visualizador é decorativo.
+- Os botões do Discord enviam atalhos de teclado e pedem a permissão de Acessibilidade. O estado real do microfone não aparece.
+- Não há versão pronta nem autenticada pela Apple.
+
+## Contribua
+
+Faça um fork, crie uma branch, confira se `./Scripts/build.sh` termina com `BUILD SUCCEEDED` e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Ottos diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-otto/issues).
+
+## Por que "Otto"?
+
+Vem de **Couto**, meu sobrenome. Tire o C, troque o U por um T e sobra Otto.
+
+## Licença
+
+[MIT](LICENSE). Use, mude e compartilhe.
+
+Feito por [Felipe Couto](https://github.com/fhecout).

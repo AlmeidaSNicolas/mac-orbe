@@ -1,0 +1,43 @@
+{
+  "name": "Mac Otto",
+  "colors": {
+    "primary": "#FF5B2E",
+    "accent": "#FF5B2E",
+    "ink": "#0A0A0B",
+    "paper": "#F2EDE4",
+    "white": "#FFFFFF",
+    "muted": "#7C776E"
+  },
+  "fonts": {
+    "display": "Inter",
+    "text": "Inter",
+    "number": "Inter"
+  },
+  "fontFiles": [
+    {
+      "family": "Inter",
+      "src": "fonts/InterVariable-latin.woff2",
+      "weight": "100 900"
+    },
+    {
+      "family": "Inter",
+      "src": "fonts/InterVariable-latin-ext.woff2",
+      "weight": "100 900"
+    }
+  ],
+  "logo": {
+    "full": "",
+    "fullOnColor": "",
+    "symbol": ""
+  },
+  "copy": {
+    "headline": "Mac Otto",
+    "tagline": "O recorte do seu Mac ganhou vida."
+  },
+  "motion": {
+    "personality": "editorial",
+    "speed": 1,
+    "overshoot": 1.4
+  },
+  "notes": "Marca provisória do aplicativo."
+}

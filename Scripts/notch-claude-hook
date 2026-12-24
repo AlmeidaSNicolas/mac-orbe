@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+# Gancho do Claude Code para o Notch. O Claude Code entrega o evento em JSON pela entrada padrão;
+# este script manda para o Notch (somente 127.0.0.1) uma linha curta sobre o que está acontecendo.
+# Não envia o texto dos seus pedidos nem o conteúdo dos arquivos: só o nome da ferramenta e do arquivo.
+import json, os, sys, urllib.request
+
+def label(tool, inp):
+    name = os.path.basename(str(inp.get("file_path") or inp.get("notebook_path") or inp.get("path") or ""))
+    if tool in ("Edit", "MultiEdit", "Write", "NotebookEdit"):
+        return "Editando " + name if name else "Editando arquivos"
+    if tool == "Read":
+        return "Lendo " + name if name else "Lendo arquivos"
+    if tool == "Bash":
+        d = str(inp.get("description") or "").strip()
+        return d[:70] if d else "Rodando um comando"
+    if tool in ("Grep", "Glob"):
+        return "Procurando no código"
+    if tool in ("WebSearch", "WebFetch"):
+        return "Pesquisando na web"
+    if tool in ("Agent", "Task"):
+        return "Delegando a um subagente"
+    if tool.startswith("mcp__"):
+        parts = tool.split("__")
+        return "Usando " + (parts[1] if len(parts) > 1 else "uma ferramenta")
+    return "Usando " + tool if tool else "Trabalhando"
+
+def main():
+    try:
+        data = json.loads(sys.stdin.read() or "{}")
+    except Exception:
+        return
+    event = data.get("hook_event_name", "")
+    cwd = data.get("cwd") or os.getcwd()
+    if event == "UserPromptSubmit":
+        status, title = "running", "Pensando"
+    elif event == "PreToolUse":
+        status, title = "running", label(data.get("tool_name", ""), data.get("tool_input") or {})
+    elif event == "Notification":
+        status, title = "waiting", str(data.get("message") or "Precisa de você.")[:90]
+    elif event == "Stop":
+        status, title = "done", "Terminou. Sua vez."
+    elif event == "SessionEnd":
+        status, title = "ended", ""
+    else:
+        return
+    body = {
+        "source": "Claude Code", "status": status, "title": title,
+        "project": os.path.basename(cwd.rstrip("/")) or None, "path": cwd,
+        "session": data.get("session_id") or None,
+        "bundleId": os.environ.get("__CFBundleIdentifier") or None,
+    }
+    # O Claude Code não espera: o envio acontece num processo filho.
+    if os.fork() != 0:
+        return
+    for fd in (0, 1, 2):
+        try: os.close(fd)
+        except OSError: pass
+    try:
+        port = os.environ.get("NOTCH_PORT", "47821")
+        req = urllib.request.Request("http://127.0.0.1:%s/event" % port, data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=1.5).read()
+    except Exception:
+        pass
+    os._exit(0)
+
+main()
