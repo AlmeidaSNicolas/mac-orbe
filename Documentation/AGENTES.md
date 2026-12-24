@@ -1,6 +1,6 @@
 # Agentes de IA no notch
 
-O Mac Otto escuta em `http://127.0.0.1:47821/event`, somente neste Mac. Ele mostra exatamente o que o agente envia: não lê conversas, não lê credenciais e não inventa progresso. Para desligar: Configurações > Privacidade > Agentes de IA.
+O Mac Orbe escuta em `http://127.0.0.1:47821/event`, somente neste Mac. Ele mostra exatamente o que o agente envia: não lê conversas, não lê credenciais e não inventa progresso. Para desligar: Configurações > Privacidade > Agentes de IA.
 
 ## Protocolo
 

@@ -213,7 +213,7 @@ private struct GeneralSection: View {
                         settings.menuBarIndicators = list
                     }))
             }
-            Text("O macOS não oferece uma forma pública de reorganizar ou esconder itens de outros aplicativos na barra de menus, então o Mac Otto só controla os próprios indicadores.")
+            Text("O macOS não oferece uma forma pública de reorganizar ou esconder itens de outros aplicativos na barra de menus, então o Mac Orbe só controla os próprios indicadores.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -364,7 +364,7 @@ private struct WidgetsSection: View {
             Toggle("Pausar a música quando um vídeo começa no navegador", isOn: Binding(get: { settings.pauseMusicOnVideo }, set: {
                 settings.pauseMusicOnVideo = $0; AppEnvironment.shared.audio.reschedule() }))
             Toggle("Retomar a música depois", isOn: bind(\.resumeMusicAfter))
-            Text("O Mac Otto só retoma a música que ele mesmo pausou, e só se você não tiver mexido no player nesse meio tempo. Ele sabe que há uma chamada ou um vídeo porque o macOS informa quais apps estão usando o microfone ou tocando som; nada é gravado.")
+            Text("O Mac Orbe só retoma a música que ele mesmo pausou, e só se você não tiver mexido no player nesse meio tempo. Ele sabe que há uma chamada ou um vídeo porque o macOS informa quais apps estão usando o microfone ou tocando som; nada é gravado.")
                 .font(.caption).foregroundStyle(.secondary)
             Toggle("Controle por Automação (Apple Music e Spotify)", isOn: bind(\.musicAutomation))
             Text("YouTube, Safari e Chrome não oferecem interface pública de controle, então não aparecem aqui.").font(.caption).foregroundStyle(.secondary)
@@ -494,10 +494,10 @@ private struct PrivacySection: View {
             }))
             LabeledContent("Endereço", value: "http://127.0.0.1:\(agents.port)/event")
             LabeledContent("Estado", value: agents.listening ? "Escutando" : (agents.lastError ?? "Desligado"))
-            Text("O Mac Otto só mostra o que o agente envia. Não lê conversas nem credenciais. O Claude Code avisa pelos ganchos em ~/.claude/settings.json; veja Documentation/AGENTES.md.")
+            Text("O Mac Orbe só mostra o que o agente envia. Não lê conversas nem credenciais. O Claude Code avisa pelos ganchos em ~/.claude/settings.json; veja Documentation/AGENTES.md.")
                 .font(.caption).foregroundStyle(.secondary)
             Button("Enviar evento de teste") {
-                agents.ingest(["source": "Claude Code", "status": "done", "title": "Tudo funcionando.", "project": "Mac Otto"])
+                agents.ingest(["source": "Claude Code", "status": "done", "title": "Tudo funcionando.", "project": "Mac Orbe"])
             }
         }
         Section("Notificações dos aplicativos") {
@@ -505,14 +505,14 @@ private struct PrivacySection: View {
             if settings.appBadgesEnabled {
                 permission("Acessibilidade", badges.trusted ? "Permitida" : "Falta permitir", .accessibility)
             }
-            Text("O Mac Otto lê só o número vermelho que o Dock já mostra, nunca o conteúdo das mensagens. Precisa da permissão de Acessibilidade, pedida apenas quando você liga esta opção.")
+            Text("O Mac Orbe lê só o número vermelho que o Dock já mostra, nunca o conteúdo das mensagens. Precisa da permissão de Acessibilidade, pedida apenas quando você liga esta opção.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         Section("Dados") {
             LabeledContent("Onde ficam", value: AppPaths.support.path)
             Button("Mostrar pasta no Finder") { NSWorkspace.shared.activateFileViewerSelecting([AppPaths.support]) }
-            Button("Apagar todos os dados do Mac Otto…", role: .destructive) { confirmErase = true }
-                .confirmationDialog("Apagar notas, histórico, bandeja, atalhos e preferências do Mac Otto?", isPresented: $confirmErase) {
+            Button("Apagar todos os dados do Mac Orbe…", role: .destructive) { confirmErase = true }
+                .confirmationDialog("Apagar notas, histórico, bandeja, atalhos e preferências do Mac Orbe?", isPresented: $confirmErase) {
                     Button("Apagar tudo", role: .destructive) { AppEnvironment.shared.eraseAllData() }
                 } message: {
                     Text("Seus arquivos originais não são tocados. Esta ação não pode ser desfeita.")
@@ -539,7 +539,7 @@ private struct PerformanceSection: View {
             Toggle("Reduzir atualizações quando estiver na bateria", isOn: bind(\.lowPowerOnBattery))
             SliderRow(title: "Frequência das métricas do sistema", value: bind(\.refreshInterval), range: 1...10, step: 1, format: { "a cada \(Int($0)) s" })
         } footer: {
-            Text("Widgets invisíveis ficam suspensos: as métricas do sistema, a câmera e as animações só rodam enquanto estão na tela. Com o painel fechado e sem atividade, o Mac Otto não tem temporizadores de interface ativos.")
+            Text("Widgets invisíveis ficam suspensos: as métricas do sistema, a câmera e as animações só rodam enquanto estão na tela. Com o painel fechado e sem atividade, o Mac Orbe não tem temporizadores de interface ativos.")
         }
     }
 }
@@ -552,7 +552,7 @@ private struct AboutSection: View {
         let m = screens.metrics
         let info = Bundle.main.infoDictionary
         return """
-        Mac Otto \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))
+        Mac Orbe \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))
         macOS \(ProcessInfo.processInfo.operatingSystemVersionString)
         Tela: \(m.screenName) \(Int(m.screenFrame.width))×\(Int(m.screenFrame.height)) @\(Int(m.scale))x, \(m.maxFPS) Hz
         Notch: \(m.hasPhysicalNotch ? "físico" : "simulado") \(Int(m.notchWidth))×\(String(format: "%.1f", m.notchHeight)) pt
@@ -563,12 +563,12 @@ private struct AboutSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("Nome", value: "Mac Otto")
+            LabeledContent("Nome", value: "Mac Orbe")
             LabeledContent("Versão", value: "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))")
             LabeledContent("Aplicativo", value: "Implementação própria em Swift, SwiftUI e AppKit. Código aberto, licença MIT.")
         }
         Section("Licenças") {
-            Text("O Mac Otto não usa bibliotecas de terceiros. Só frameworks da Apple incluídos no macOS.")
+            Text("O Mac Orbe não usa bibliotecas de terceiros. Só frameworks da Apple incluídos no macOS.")
         }
         Section("Diagnóstico") {
             Text(diagnostics).font(.system(.caption, design: .monospaced)).textSelection(.enabled)

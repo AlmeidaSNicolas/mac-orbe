@@ -160,7 +160,7 @@ final class AudioActivityService: ObservableObject {
         guard AXIsProcessTrusted() else {
             let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
             _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
-            lastDiscordAction = "Permita a Acessibilidade para o Mac Otto"
+            lastDiscordAction = "Permita a Acessibilidade para o Mac Orbe"
             return
         }
         guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: Self.discordBundle).first else { return }

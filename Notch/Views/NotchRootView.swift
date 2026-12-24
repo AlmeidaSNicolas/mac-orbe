@@ -103,7 +103,7 @@ struct NotchRootView: View {
         .environment(\.colorScheme, .dark)
         .tint(settings.accent)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Mac Otto")
+        .accessibilityLabel("Mac Orbe")
         .onChange(of: target, initial: true) { old, new in retarget(from: drawn ?? old, to: new) }
     }
 
@@ -148,7 +148,7 @@ struct NotchContextMenu: View {
         Toggle("Pausar atividades", isOn: Binding(get: { settings.pauseActivities }, set: { settings.pauseActivities = $0 }))
         Divider()
         Button("Configurações…") { AppEnvironment.shared.showSettings() }
-        Button("Encerrar Mac Otto") { NSApp.terminate(nil) }
+        Button("Encerrar Mac Orbe") { NSApp.terminate(nil) }
     }
 }
 

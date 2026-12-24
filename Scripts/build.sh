@@ -1,14 +1,14 @@
 #!/bin/bash
-# Compila o Mac Otto em Release. Uso: Scripts/build.sh [--install] [--open]
+# Compila o Mac Orbe em Release. Uso: Scripts/build.sh [--install] [--open]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 BUNDLE_ID="local.felipe.notch"
 
-echo "Compilando Mac Otto (Release)..."
+echo "Compilando Mac Orbe (Release)..."
 xcodebuild -project Notch.xcodeproj -target Notch -configuration Release SYMROOT="$ROOT/build" build \
   | grep -E "error|warning: unused|BUILD" || true
-APP="$ROOT/build/Release/Mac Otto.app"
+APP="$ROOT/build/Release/Mac Orbe.app"
 [ -d "$APP" ] || { echo "A compilação falhou."; exit 1; }
 
 # Assina com um certificado de desenvolvimento, se existir. Assim o macOS lembra as
@@ -23,14 +23,14 @@ else
 fi
 
 if [[ " $* " == *" --install "* ]]; then
-  DEST="$HOME/Applications/Mac Otto.app"
+  DEST="$HOME/Applications/Mac Orbe.app"
   mkdir -p "$HOME/Applications"
   # Se já existir outro aplicativo com esse nome, ele é preservado.
   if [ -d "$DEST" ]; then
     EXISTING="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$DEST/Contents/Info.plist" 2>/dev/null || echo "")"
-    if [ "$EXISTING" != "$BUNDLE_ID" ]; then DEST="$HOME/Applications/Mac Otto (2).app"; fi
+    if [ "$EXISTING" != "$BUNDLE_ID" ]; then DEST="$HOME/Applications/Mac Orbe (2).app"; fi
   fi
-  pkill -x "Mac Otto" 2>/dev/null || true
+  pkill -x "Mac Orbe" 2>/dev/null || true
   pkill -x Notch 2>/dev/null || true
   sleep 0.6
   rm -rf "$DEST"
@@ -39,5 +39,5 @@ if [[ " $* " == *" --install "* ]]; then
   if [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$OLD/Contents/Info.plist" 2>/dev/null)" = "$BUNDLE_ID" ]; then rm -rf "$OLD"; fi
   cp -R "$APP" "$DEST"
   echo "Instalado em: $DEST"
-  if [[ " $* " == *" --open "* ]]; then open "$DEST"; echo "Mac Otto aberto."; fi
+  if [[ " $* " == *" --open "* ]]; then open "$DEST"; echo "Mac Orbe aberto."; fi
 fi

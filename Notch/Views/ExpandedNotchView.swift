@@ -98,7 +98,7 @@ struct ExpandedNotchView: View {
         }
         .padding(.horizontal, 12)
         .overlay(alignment: .trailing) {
-            if manager.state != .editing { OttoCorner().padding(.trailing, 16).offset(y: 3) }
+            if manager.state != .editing { OrbeCorner().padding(.trailing, 16).offset(y: 3) }
         }
         .contentShape(Rectangle())
         // Puxar a barra para baixo fixa (ou solta) o painel, com resistência de elástico.

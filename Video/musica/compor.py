@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trilha do Mac Otto: arranjo eletrônico próprio de "Na Gruta do Rei da Montanha" (Edvard Grieg, 1875, domínio público).
+"""Trilha do Mac Orbe: arranjo eletrônico próprio de "Na Gruta do Rei da Montanha" (Edvard Grieg, 1875, domínio público).
 Tudo é sintetizado aqui: nenhuma gravação ou amostra de terceiros. Uso: python3 compor.py saida.wav"""
 import sys, wave
 import numpy as np

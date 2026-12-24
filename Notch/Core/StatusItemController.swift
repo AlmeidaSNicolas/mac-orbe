@@ -24,7 +24,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         if env.settings.showMenuBarIcon {
             if item == nil {
                 let i = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-                i.button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "Mac Otto")
+                i.button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "Mac Orbe")
                 i.button?.imagePosition = .imageLeading
                 let menu = NSMenu()
                 menu.delegate = self
@@ -96,14 +96,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         add(menu, "Configurações…", #selector(settings), key: ",")
-        add(menu, "Conhecer o Otto", #selector(welcome))
+        add(menu, "Conhecer o Orbe", #selector(welcome))
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-        let v = NSMenuItem(title: "Mac Otto \(version) (\(build))", action: nil, keyEquivalent: "")
+        let v = NSMenuItem(title: "Mac Orbe \(version) (\(build))", action: nil, keyEquivalent: "")
         v.isEnabled = false
         menu.addItem(v)
         menu.addItem(.separator())
-        add(menu, "Encerrar Mac Otto", #selector(quit), key: "q")
+        add(menu, "Encerrar Mac Orbe", #selector(quit), key: "q")
     }
 
     @discardableResult

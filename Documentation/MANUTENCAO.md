@@ -111,9 +111,9 @@ Medido com `FrameMeter` (só em Debug): `/debug/fps` começa a gravar e `/debug/
 - `panelRevealed` diz aos widgets se o painel está visível. A câmera e a rolagem da pauta param quando ele fica falso.
 - A camada do painel precisa ficar fora da pilha da prévia e dos avisos: junta, o tamanho dela empurra os dois para fora da tela.
 
-## Otto e o nome novo (24/12/2026)
+## Orbe e o nome novo (24/12/2026)
 
-- O aplicativo se chama Mac Otto. O alvo do Xcode, o módulo, o identificador (`local.felipe.notch`) e a pasta de dados continuam `Notch`, para não perder permissões nem preferências.
-- `DesignSystem/Otto.swift`: `OttoFigure` só desenha; `OttoCorner` decide humor, piscada, pulo e olhar; `WelcomeView` são as boas-vindas (uma vez, e ao clicar no Otto).
-- Medido com o Otto na tela: abrir perde no máximo 1 quadro, fechar nenhum. Aberto, o aplicativo usa cerca de 6% de um núcleo; fechado, 0%.
-- Vídeo: `Video/src/films/otto.js` (cenas), `Video/src/otto.js` (personagem), `Video/src/mac3d.js` (notebook). Render: `node render.mjs --film otto --gpu 1 --workers 5 --out output/otto-mudo.mp4`. Tudo é cortado em 150 BPM.
+- O aplicativo se chama Mac Orbe. O alvo do Xcode, o módulo, o identificador (`local.felipe.notch`) e a pasta de dados continuam `Notch`, para não perder permissões nem preferências.
+- `DesignSystem/Orbe.swift`: `OrbeFigure` só desenha; `OrbeCorner` decide humor, piscada, pulo e olhar; `WelcomeView` são as boas-vindas (uma vez, e ao clicar no Orbe).
+- Medido com o Orbe na tela: abrir perde no máximo 1 quadro, fechar nenhum. Aberto, o aplicativo usa cerca de 6% de um núcleo; fechado, 0%.
+- Vídeo: `Video/src/films/orbe.js` (cenas), `Video/src/orbe.js` (personagem), `Video/src/mac3d.js` (notebook). Render: `node render.mjs --film orbe --gpu 1 --workers 5 --out output/orbe-mudo.mp4`. Tudo é cortado em 150 BPM.

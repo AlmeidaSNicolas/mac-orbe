@@ -126,7 +126,7 @@ struct MirrorWidget: View {
                     }
                 }
             } else if mirror.denied {
-                EmptyState(symbol: "video.slash", text: "Câmera bloqueada para o Mac Otto.",
+                EmptyState(symbol: "video.slash", text: "Câmera bloqueada para o Mac Orbe.",
                            actionTitle: "Abrir Ajustes") { PermissionManager.openSettings(.camera) }
             } else {
                 EmptyState(symbol: "web.camera", text: size == .small ? "Espelho" : "Confira sua aparência antes da reunião.",

@@ -1,4 +1,4 @@
 #!/bin/bash
-# Compila o Mac Otto sem instalar. O resultado fica em build/Release/Mac Otto.app.
+# Compila o Mac Orbe sem instalar. O resultado fica em build/Release/Mac Orbe.app.
 cd "$(dirname "$0")" && Scripts/build.sh
 echo; echo "Pronto. Pode fechar esta janela."

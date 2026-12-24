@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="Documentation/midia/capa.png" alt="Mac Otto" width="760">
+  <img src="Documentation/midia/capa.png" alt="Mac Orbe" width="760">
 </p>
 
-<h1 align="center">Mac Otto</h1>
+<h1 align="center">Mac Orbe</h1>
 
 <p align="center">
-  <b>A little guy named Otto lives in your MacBook's notch.</b><br>
+  <b>A little guy named Orbe lives in your MacBook's notch.</b><br>
   Move your cursor to the top of the screen and he opens up.
 </p>
 
@@ -20,11 +20,11 @@
   <b>English</b> · <a href="#português">Português</a>
 </p>
 
-![Mac Otto opening](Documentation/midia/demo.gif)
+![Mac Orbe opening](Documentation/midia/demo.gif)
 
-▶️ [Watch the launch video](Documentation/midia/mac-otto.mp4) (44 seconds, with sound)
+▶️ [Watch the launch video](Documentation/midia/mac-orbe.mp4) (44 seconds, with sound)
 
-Mac Otto is a native macOS app that turns the notch into a small control center: music, calendar, files, timer, notes and your favorite apps. It is open source. Change it, improve it, make your own Otto.
+Mac Orbe is a native macOS app that turns the notch into a small control center: music, calendar, files, timer, notes and your favorite apps. It is open source. Change it, improve it, make your own Orbe.
 
 ## Contents
 
@@ -47,7 +47,7 @@ Mac Otto is a native macOS app that turns the notch into a small control center:
 | **Meeting** | Your talking points in large type, right below the camera, with auto-scroll |
 | **Files** | File tray, clipboard history (off until you turn it on) and camera mirror |
 
-**And Otto?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
+**And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
 | Home | Focus |
 |---|---|
@@ -59,19 +59,19 @@ Mac Otto is a native macOS app that turns the notch into a small control center:
 
 ## Install
 
-You need a Mac with macOS 15 or later and Xcode 16 or later. A MacBook with a notch is ideal. On other screens, Otto draws an island at the top.
+You need a Mac with macOS 15 or later and Xcode 16 or later. A MacBook with a notch is ideal. On other screens, Orbe draws an island at the top.
 
 ```bash
-git clone https://github.com/fhecout/mac-otto.git
+git clone https://github.com/fhecout/mac-orbe.git
 ```
 
 ```bash
-cd mac-otto && ./Scripts/build.sh --install --open
+cd mac-orbe && ./Scripts/build.sh --install --open
 ```
 
 Prefer not to use git? Click **Code > Download ZIP**, unzip it, open Terminal in the folder and run `./Scripts/build.sh --install --open`.
 
-The script builds the app, installs it in `~/Applications/Mac Otto.app` and opens it. There is no prebuilt download yet, because the app is not notarized by Apple.
+The script builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it. There is no prebuilt download yet, because the app is not notarized by Apple.
 
 ## How to use it
 
@@ -93,22 +93,22 @@ You can change every shortcut in Settings.
 
 ## Make it yours with AI
 
-![Different Ottos](Documentation/midia/your-otto.gif)
+![Different Orbes](Documentation/midia/your-orbe.gif)
 
 You don't need to know Swift. Download the project, open the folder in an AI coding tool (Claude Code, Codex, Cursor or another one) and paste a prompt.
 
 **Start here**
 
 ```text
-This is Mac Otto, a native macOS app in Swift, SwiftUI and AppKit that lives in the MacBook notch.
+This is Mac Orbe, a native macOS app in Swift, SwiftUI and AppKit that lives in the MacBook notch.
 Read README.md and Documentation/MANUTENCAO.md first. Then explain in simple words how the project
 is organized and suggest three small improvements I could make. Do not change any file yet.
 ```
 
-**Change how Otto looks**
+**Change how Orbe looks**
 
 ```text
-In Notch/DesignSystem/Otto.swift, make Otto [purple, with three eyes and a small top hat].
+In Notch/DesignSystem/Orbe.swift, make Orbe [purple, with three eyes and a small top hat].
 Keep his blinking, the eyes that follow the cursor and the jump on click.
 Build with ./Scripts/build.sh --install --open and fix any error until it opens.
 ```
@@ -116,7 +116,7 @@ Build with ./Scripts/build.sh --install --open and fix any error until it opens.
 **Create a widget**
 
 ```text
-Create a new widget for Mac Otto that [counts how many glasses of water I drank today].
+Create a new widget for Mac Orbe that [counts how many glasses of water I drank today].
 Follow the pattern of the files in Notch/Widgets, register it in WidgetRegistry.swift and add any
 new Swift file to Notch.xcodeproj. Use only public Apple APIs, with no external libraries, no
 account and no network. Save data locally. Then build with ./Scripts/build.sh --install --open.
@@ -125,7 +125,7 @@ account and no network. Save data locally. Then build with ./Scripts/build.sh --
 **Translate the app**
 
 ```text
-The Mac Otto interface is written in Portuguese. Move all user-facing text to a String Catalog,
+The Mac Orbe interface is written in Portuguese. Move all user-facing text to a String Catalog,
 keep Portuguese and add [English]. The app must follow the system language.
 Do not change any behavior. Build it and list everything you translated.
 ```
@@ -140,7 +140,7 @@ The internal names are still `Notch`, the first name of the project.
 Notch/
 ├── App/            Startup, menu bar and welcome window
 ├── Core/           Window, states, mouse and screens
-├── DesignSystem/   Colors, shapes, materials and Otto (Otto.swift)
+├── DesignSystem/   Colors, shapes, materials and Orbe (Orbe.swift)
 ├── Motion/         Durations, springs and transitions
 ├── Persistence/    Local storage
 ├── Resources/      App icon
@@ -153,11 +153,11 @@ Video/              Launch video, animated in code
 Documentation/      Technical notes (Portuguese)
 ```
 
-Good places to start: `DesignSystem/Otto.swift` for the character, `Motion/SpringPresets.swift` for the feel of the animation and `Widgets/` for new features.
+Good places to start: `DesignSystem/Orbe.swift` for the character, `Motion/SpringPresets.swift` for the feel of the animation and `Widgets/` for new features.
 
 ## Connect your coding agent
 
-Any tool can send an event to Otto. He listens only on your own Mac.
+Any tool can send an event to Orbe. He listens only on your own Mac.
 
 ```bash
 ./Scripts/notch-event done "Build finished" "Claude Code" "My project"
@@ -186,11 +186,11 @@ The statuses are `running`, `processing`, `waiting`, `done` and `error`. To conn
 2. Make your change and check that `./Scripts/build.sh` ends with `BUILD SUCCEEDED`.
 3. Open a pull request with a screenshot or a short video.
 
-Bugs and ideas are welcome in [Issues](https://github.com/fhecout/mac-otto/issues). Made a different Otto? Show it there too.
+Bugs and ideas are welcome in [Issues](https://github.com/fhecout/mac-orbe/issues). Made a different Orbe? Show it there too.
 
-## Why "Otto"?
+## Why "Orbe"?
 
-It comes from **Couto**, my last name. Kick out the C, swap the U for a T, and you get Otto.
+*Orbe* is Portuguese for orb. It is a small world of your own at the top of the screen, and the O is an eye that is always open.
 
 ## License
 
@@ -203,14 +203,14 @@ Made by [Felipe Couto](https://github.com/fhecout).
 # Português
 
 <p>
-  <a href="#mac-otto">English</a> · <b>Português</b>
+  <a href="#mac-orbe">English</a> · <b>Português</b>
 </p>
 
-**Um bonequinho chamado Otto mora no notch do seu MacBook.** Leve o cursor até o topo da tela e ele abre.
+**Um bonequinho chamado Orbe mora no notch do seu MacBook.** Leve o cursor até o topo da tela e ele abre.
 
-O Mac Otto é um aplicativo nativo para macOS que transforma o recorte da câmera em uma pequena central: música, calendário, arquivos, timer, notas e seus apps favoritos. O código é aberto. Mude, melhore e faça o seu próprio Otto.
+O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmera em uma pequena central: música, calendário, arquivos, timer, notas e seus apps favoritos. O código é aberto. Mude, melhore e faça o seu próprio Orbe.
 
-▶️ [Assista ao vídeo de lançamento](Documentation/midia/mac-otto.mp4) (44 segundos, com som)
+▶️ [Assista ao vídeo de lançamento](Documentation/midia/mac-orbe.mp4) (44 segundos, com som)
 
 ## O que ele faz
 
@@ -221,23 +221,23 @@ O Mac Otto é um aplicativo nativo para macOS que transforma o recorte da câmer
 | **Reunião** | Sua pauta em letra grande, logo abaixo da câmera, com rolagem automática |
 | **Arquivos** | Bandeja de arquivos, histórico da área de transferência (desligado até você ligar) e espelho da câmera |
 
-**E o Otto?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
+**E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
 
 ## Instalar
 
-Você precisa de um Mac com macOS 15 ou mais novo e do Xcode 16 ou mais novo. O ideal é um MacBook com notch. Em outras telas, o Otto desenha uma ilha no topo.
+Você precisa de um Mac com macOS 15 ou mais novo e do Xcode 16 ou mais novo. O ideal é um MacBook com notch. Em outras telas, o Orbe desenha uma ilha no topo.
 
 ```bash
-git clone https://github.com/fhecout/mac-otto.git
+git clone https://github.com/fhecout/mac-orbe.git
 ```
 
 ```bash
-cd mac-otto && ./Scripts/build.sh --install --open
+cd mac-orbe && ./Scripts/build.sh --install --open
 ```
 
 Não usa git? Clique em **Code > Download ZIP**, descompacte, abra o Terminal na pasta e rode `./Scripts/build.sh --install --open`.
 
-O script compila, instala em `~/Applications/Mac Otto.app` e abre. Ainda não há versão pronta para baixar, porque o aplicativo não é autenticado pela Apple.
+O script compila, instala em `~/Applications/Mac Orbe.app` e abre. Ainda não há versão pronta para baixar, porque o aplicativo não é autenticado pela Apple.
 
 ## Como usar
 
@@ -257,15 +257,15 @@ Você não precisa saber Swift. Baixe o projeto, abra a pasta em uma ferramenta 
 **Comece por aqui**
 
 ```text
-Este é o Mac Otto, um aplicativo nativo para macOS em Swift, SwiftUI e AppKit que vive no notch do MacBook.
+Este é o Mac Orbe, um aplicativo nativo para macOS em Swift, SwiftUI e AppKit que vive no notch do MacBook.
 Leia primeiro o README.md e o Documentation/MANUTENCAO.md. Depois me explique em palavras simples como o
 projeto é organizado e sugira três melhorias pequenas que eu possa fazer. Não altere nenhum arquivo ainda.
 ```
 
-**Mude a aparência do Otto**
+**Mude a aparência do Orbe**
 
 ```text
-Em Notch/DesignSystem/Otto.swift, deixe o Otto [roxo, com três olhos e uma cartola pequena].
+Em Notch/DesignSystem/Orbe.swift, deixe o Orbe [roxo, com três olhos e uma cartola pequena].
 Mantenha a piscada, os olhos que seguem o cursor e o pulo ao clicar.
 Compile com ./Scripts/build.sh --install --open e corrija os erros até ele abrir.
 ```
@@ -273,7 +273,7 @@ Compile com ./Scripts/build.sh --install --open e corrija os erros até ele abri
 **Crie um widget**
 
 ```text
-Crie um widget novo para o Mac Otto que [conte quantos copos de água eu bebi hoje].
+Crie um widget novo para o Mac Orbe que [conte quantos copos de água eu bebi hoje].
 Siga o padrão dos arquivos em Notch/Widgets, registre em WidgetRegistry.swift e adicione os arquivos
 Swift novos ao Notch.xcodeproj. Use só APIs públicas da Apple, sem bibliotecas externas, sem conta e
 sem rede. Salve os dados localmente. Depois compile com ./Scripts/build.sh --install --open.
@@ -282,7 +282,7 @@ sem rede. Salve os dados localmente. Depois compile com ./Scripts/build.sh --ins
 **Traduza o aplicativo**
 
 ```text
-A interface do Mac Otto está em português. Mova todos os textos visíveis para um String Catalog,
+A interface do Mac Orbe está em português. Mova todos os textos visíveis para um String Catalog,
 mantenha o português e adicione [inglês]. O aplicativo deve seguir o idioma do sistema.
 Não mude nenhum comportamento. Compile e liste tudo o que você traduziu.
 ```
@@ -291,7 +291,7 @@ Não mude nenhum comportamento. Compile e liste tudo o que você traduziu.
 
 ## Ligue o seu agente de código
 
-Qualquer ferramenta pode mandar um evento para o Otto. Ele escuta apenas no seu próprio Mac.
+Qualquer ferramenta pode mandar um evento para o Orbe. Ele escuta apenas no seu próprio Mac.
 
 ```bash
 ./Scripts/notch-event done "Compilação concluída" "Claude Code" "Meu projeto"
@@ -315,11 +315,11 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 
 ## Contribua
 
-Faça um fork, crie uma branch, confira se `./Scripts/build.sh` termina com `BUILD SUCCEEDED` e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Ottos diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-otto/issues).
+Faça um fork, crie uma branch, confira se `./Scripts/build.sh` termina com `BUILD SUCCEEDED` e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Orbes diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-orbe/issues).
 
-## Por que "Otto"?
+## Por que "Orbe"?
 
-Vem de **Couto**, meu sobrenome. Tire o C, troque o U por um T e sobra Otto.
+Um orbe é um pequeno mundo. É o seu, no topo da tela, e o O é um olho sempre aberto.
 
 ## Licença
 

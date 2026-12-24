@@ -1,4 +1,4 @@
-// Gera o ícone do Mac Otto. Uso: swift Scripts/gerar-icone.swift pasta.iconset && iconutil -c icns pasta.iconset
+// Gera o ícone do Mac Orbe. Uso: swift Scripts/gerar-icone.swift pasta.iconset && iconutil -c icns pasta.iconset
 import AppKit
 let out = CommandLine.arguments[1]
 func draw(_ px: Int) -> Data {
@@ -9,7 +9,7 @@ func draw(_ px: Int) -> Data {
     let tile = CGRect(x: s * 0.1, y: s * 0.1, width: s * 0.8, height: s * 0.8)
     g.addPath(CGPath(roundedRect: tile, cornerWidth: s * 0.18, cornerHeight: s * 0.18, transform: nil)); g.clip()
     g.setFillColor(CGColor(red: 1, green: 0.77, blue: 0.16, alpha: 1)); g.fill(tile)
-    // Otto: topo reto, base redonda, pés e os dois olhos.
+    // Orbe: topo reto, base redonda, pés e os dois olhos.
     let w = s * 0.5, h = w * 0.82, x = s * 0.5 - w / 2, y = s * 0.31, r1 = w * 0.15, r2 = w * 0.44
     g.setFillColor(CGColor(gray: 0.03, alpha: 1))
     for k in [-1.0, 1.0] { let c = s * 0.5 + CGFloat(k) * w * 0.17; g.addPath(CGPath(roundedRect: CGRect(x: c - w * 0.1, y: y - w * 0.09, width: w * 0.2, height: w * 0.16), cornerWidth: w * 0.075, cornerHeight: w * 0.075, transform: nil)); g.fillPath() }

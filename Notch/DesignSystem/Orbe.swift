@@ -1,21 +1,21 @@
 import SwiftUI
 
-/// Jeito do Otto naquele momento.
-enum OttoMood: Equatable { case idle, happy, busy, dancing }
+/// Jeito do Orbe naquele momento.
+enum OrbeMood: Equatable { case idle, happy, busy, dancing }
 
-/// Corpo do Otto: o próprio recorte da câmera, de topo reto e base redonda. Desenho original do projeto.
-struct OttoBody: Shape {
+/// Corpo do Orbe: o próprio recorte da câmera, de topo reto e base redonda. Desenho original do projeto.
+struct OrbeBody: Shape {
     func path(in r: CGRect) -> Path {
         let top = r.width * 0.15, bottom = min(r.width * 0.44, r.height * 0.62)
         return Path(roundedRect: r, cornerRadii: .init(topLeading: top, bottomLeading: bottom, bottomTrailing: bottom, topTrailing: top), style: .continuous)
     }
 }
 
-/// O bonequinho. Os dois olhos são os dois "o" de "otto". Só desenha; quem decide o humor e o olhar é quem usa.
-struct OttoFigure: View {
+/// O bonequinho. Só desenha; quem decide o humor e o olhar é quem usa.
+struct OrbeFigure: View {
     var width: CGFloat = 26
-    var color: Color = Otto.yellow
-    var mood: OttoMood = .idle
+    var color: Color = Orbe.yellow
+    var mood: OrbeMood = .idle
     /// Direção do olhar, de -1 a 1 em cada eixo.
     var look: CGPoint = .zero
     var blinking = false
@@ -27,7 +27,7 @@ struct OttoFigure: View {
         let height = (82 + 34 * stretch) * u
         VStack(spacing: -4 * u) {
             ZStack(alignment: .top) {
-                OttoBody().fill(color)
+                OrbeBody().fill(color)
                 HStack(spacing: 7 * u) { eye(u); eye(u) }
                     .offset(x: look.x * 5 * u, y: 20 * u + look.y * 4 * u)
             }
@@ -59,14 +59,14 @@ struct OttoFigure: View {
     }
 }
 
-enum Otto {
+enum Orbe {
     static let yellow = Color(red: 1, green: 0.77, blue: 0.16)
-    static let repository = URL(string: "https://github.com/fhecout/mac-otto")!
+    static let repository = URL(string: "https://github.com/fhecout/mac-orbe")!
 }
 
-/// Otto no canto do painel: pisca, acompanha o cursor, dança com a música, comemora quando um agente termina e
+/// Orbe no canto do painel: pisca, acompanha o cursor, dança com a música, comemora quando um agente termina e
 /// se estica quando você puxa a barra. Parado e sem temporizador enquanto o painel está fechado.
-struct OttoCorner: View {
+struct OrbeCorner: View {
     @ObservedObject private var manager = AppEnvironment.shared.manager
     @ObservedObject private var music = AppEnvironment.shared.music
     @ObservedObject private var agents = AppEnvironment.shared.agents
@@ -75,7 +75,7 @@ struct OttoCorner: View {
     @State private var hop = false
     @State private var beat = false
 
-    private var mood: OttoMood {
+    private var mood: OrbeMood {
         if hop { return .happy }
         if let s = agents.sessions.max(by: { $0.updated < $1.updated }) {
             if s.status == .done, Date().timeIntervalSince(s.updated) < 90 { return .happy }
@@ -91,7 +91,7 @@ struct OttoCorner: View {
             jump()
             AppEnvironment.shared.showWelcome()
         } label: {
-            OttoGaze(glow: manager.glow, mood: mood, blinking: blinking,
+            OrbeGaze(glow: manager.glow, mood: mood, blinking: blinking,
                      stretch: min(1, max(0, manager.pull / 90)), still: still)
                 .rotationEffect(.degrees(dancing ? (beat ? 7 : -7) : 0), anchor: .bottom)
                 .offset(y: hop ? -5 : 0)
@@ -99,8 +99,8 @@ struct OttoCorner: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Oi, eu sou o Otto")
-        .accessibilityLabel("Otto, sobre o Mac Otto")
+        .help("Oi, eu sou o Orbe")
+        .accessibilityLabel("Orbe, sobre o Mac Orbe")
         .task(id: revealed) {
             guard revealed, !still else { return }
             try? await Task.sleep(for: .seconds(0.35))
@@ -133,9 +133,9 @@ struct OttoCorner: View {
 }
 
 /// Separado para que mover o mouse redesenhe só os olhos.
-private struct OttoGaze: View {
+private struct OrbeGaze: View {
     @ObservedObject var glow: PointerGlow
-    let mood: OttoMood
+    let mood: OrbeMood
     let blinking: Bool
     let stretch: CGFloat
     let still: Bool
@@ -143,7 +143,7 @@ private struct OttoGaze: View {
     var body: some View {
         GeometryReader { geo in
             let f = geo.frame(in: .global)
-            OttoFigure(width: 25, mood: mood, look: still ? .zero : direction(from: CGPoint(x: f.midX, y: f.midY)),
+            OrbeFigure(width: 25, mood: mood, look: still ? .zero : direction(from: CGPoint(x: f.midX, y: f.midY)),
                        blinking: blinking, stretch: stretch)
                 .animation(.easeOut(duration: 0.18), value: glow.point)
         }
@@ -157,7 +157,7 @@ private struct OttoGaze: View {
     }
 }
 
-/// Boas-vindas: aparece uma vez, no primeiro uso, e sempre que alguém clica no Otto.
+/// Boas-vindas: aparece uma vez, no primeiro uso, e sempre que alguém clica no Orbe.
 struct WelcomeView: View {
     var onStart: () -> Void
     @State private var arrived = false
@@ -168,20 +168,20 @@ struct WelcomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .top) {
-                Otto.yellow
+                Orbe.yellow
                 // Ele vem pendurado no recorte da câmera.
-                OttoFigure(width: 150, color: .black, look: look, blinking: blinking)
+                OrbeFigure(width: 150, color: .black, look: look, blinking: blinking)
                     .offset(y: arrived ? 46 : -170)
             }
             .frame(height: 220)
             .clipped()
             VStack(alignment: .leading, spacing: 10) {
-                Text("Oi, eu sou o Otto.").font(.system(size: 26, weight: .bold))
+                Text("Oi, eu sou o Orbe.").font(.system(size: 26, weight: .bold))
                 Text("Eu moro no recorte da câmera do seu Mac. Leve o cursor até o topo da tela e eu abro para você.")
                 Text("O meu código é aberto. Mude o que quiser, melhore o que faltar e me mostre como ficou.")
                 Spacer(minLength: 0)
                 HStack {
-                    Button("Ver o código") { NSWorkspace.shared.open(Otto.repository) }
+                    Button("Ver o código") { NSWorkspace.shared.open(Orbe.repository) }
                     Spacer()
                     Button("Começar", action: onStart).keyboardShortcut(.defaultAction)
                 }

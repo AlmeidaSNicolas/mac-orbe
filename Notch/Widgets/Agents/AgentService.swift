@@ -161,7 +161,7 @@ final class AgentService: ObservableObject {
 
     private func route(_ conn: NWConnection, _ r: (method: String, path: String, body: Data)) {
         if r.method == "GET", r.path == "/health" {
-            respond(conn, 200, "{\"ok\":true,\"app\":\"Mac Otto\"}")
+            respond(conn, 200, "{\"ok\":true,\"app\":\"Mac Orbe\"}")
         } else if r.method == "GET", r.path.hasPrefix("/debug/") {
             #if DEBUG
             let cmd = String(r.path.dropFirst(7))

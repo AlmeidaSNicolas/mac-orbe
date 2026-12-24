@@ -1,4 +1,4 @@
-// Otto: o recorte da câmera com pernas. Os olhos são os dois "o" de "otto". Desenho original do projeto.
+// Orbe: o recorte da câmera com pernas. Desenho original do projeto.
 import { clamp, lerp } from '../engine/anim.js';
 export const YELLOW = '#FFC42A', RED = '#FF5A4F', GREEN = '#2BC84A', INK = '#0B0B0D', PAPER = '#FFF8EA';
 export function eye(g, x, y, r, { blink = 0, look = [0, 0], mood = 'idle', white = '#fff', ink = '#000', pupil = .52 } = {}) {
@@ -8,7 +8,7 @@ export function eye(g, x, y, r, { blink = 0, look = [0, 0], mood = 'idle', white
 }
 export function limb(g, x0, y0, x1, y1, w, color, bend = 0) { g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; const mx = (x0 + x1) / 2 + (y1 - y0) * bend, my = (y0 + y1) / 2 - (x1 - x0) * bend; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke(); g.lineCap = 'butt'; }
 // x, y = ponto entre os pés; s = largura do corpo; sq > 0 achata, < 0 estica
-export function otto(g, x, y, s, o = {}) {
+export function orbe(g, x, y, s, o = {}) {
   const { color = INK, blink = 0, look = [0, 0], sq = 0, rot = 0, mood = 'idle', walk = 0, air = 0, arms = null, hat = null, eyes = 'normal', white, pupil, flip = 1, sx = 1 } = o;
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(flip * sx, 1);
   const w = s * (1 + sq * .5), h = s * .82 * (1 - sq), foot = s * .15, by = -s * .1;
