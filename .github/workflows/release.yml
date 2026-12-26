@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Mostrar versão do Xcode
+        run: xcodebuild -version
+
+      - name: Compilar
+        run: Scripts/build.sh
+
+      - name: Conferir assinatura e arquiteturas
+        run: |
+          codesign --verify --deep --strict "build/Release/Mac Orbe.app"
+          lipo -info "build/Release/Mac Orbe.app/Contents/MacOS/Mac Orbe"
+
+      - name: Empacotar
+        run: ditto -c -k --sequesterRsrc --keepParent "build/Release/Mac Orbe.app" Mac-Orbe.zip
+
+      - name: Publicar no GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A tag pode vir do git (ainda sem Release) ou da tela de Releases (Release já criado).
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" Mac-Orbe.zip --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" Mac-Orbe.zip --repo "$GITHUB_REPOSITORY" \
+              --title "Mac Orbe $GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
