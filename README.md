@@ -49,8 +49,9 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
-**New in 0.3.0**
+**New in 0.4.0**
 
+- **Screenshots, the easy way:** press `⇧⌘S`, drag an area and let go. The screenshot flies up to the notch, already copied, so you just paste with `⌘V`. Click a window to grab only that window, or press Space for the whole screen. Prefer other keys? Change them in **Settings > Shortcuts** ("Atalhos").
 - **Download alerts:** Orbe tells you when a download finishes.
 - **Ask ChatGPT in the notch:** the answer comes through Codex, OpenAI's official tool. You need Codex installed and signed in. Without it, the card copies your question and opens ChatGPT.
 - **Water and break reminders:** the little cup was an idea by Matheus Alcantara.
@@ -269,8 +270,9 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
 
-**Novidades da 0.3.0**
+**Novidades da 0.4.0**
 
+- **Print de tela do jeito fácil:** aperte `⇧⌘S`, arraste a área e solte. O print sobe até o notch, já copiado, e é só colar com `⌘V`. Clique em uma janela para pegar só ela, ou aperte Espaço para a tela inteira. Prefere outras teclas? Troque em **Configurações > Atalhos**.
 - **Aviso de download:** o Orbe avisa quando um download termina.
 - **Pergunte ao ChatGPT no notch:** a resposta vem pelo Codex, a ferramenta oficial da OpenAI. É preciso ter o Codex instalado e com a conta conectada. Sem ele, o cartão copia a pergunta e abre o ChatGPT.
 - **Lembretes de água e de pausa:** o copinho foi ideia do Matheus Alcantara.
