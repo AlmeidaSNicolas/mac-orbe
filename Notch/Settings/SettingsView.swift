@@ -3,12 +3,13 @@ import AppKit
 import EventKit
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, appearance, interactions, animations, widgets, hotkeys, privacy, performance, about
+    case general, screens, appearance, interactions, animations, widgets, hotkeys, privacy, performance, about
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .general: return "Geral"
+        case .screens: return "Telas"
         case .appearance: return "Aparência"
         case .interactions: return "Interações"
         case .animations: return "Animações"
@@ -23,6 +24,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .general: return "gearshape"
+        case .screens: return "display.2"
         case .appearance: return "paintbrush"
         case .interactions: return "cursorarrow.motionlines"
         case .animations: return "wand.and.stars"
@@ -59,6 +61,7 @@ struct SettingsView: View {
                 Form {
                     switch nav.section {
                     case .general: GeneralSection()
+                    case .screens: ScreensSection()
                     case .appearance: AppearanceSection()
                     case .interactions: InteractionsSection()
                     case .animations: AnimationsSection()
@@ -97,6 +100,98 @@ private struct SliderRow: View {
                 Text(format(value.wrappedValue)).monospacedDigit().foregroundStyle(.secondary).frame(width: 64, alignment: .trailing)
             }
             .frame(width: 300)
+        }
+    }
+}
+
+// MARK: - Telas
+
+private struct ScreensSection: View {
+    @ObservedObject private var settings = AppEnvironment.shared.settings
+    @ObservedObject private var screens = AppEnvironment.shared.screens
+
+    private func detail(_ s: ScreenInfo) -> String {
+        let size = "\(Int(s.frame.width)) × \(Int(s.frame.height))"
+        return (s.hasNotch ? "Com notch" : "Sem notch, o Orbe aparece como uma ilha no topo") + " · " + size
+    }
+
+    /// Com todas desligadas o Orbe volta para a tela padrão, então a última ligada não pode ser desligada.
+    private func isLastAllowed(_ s: ScreenInfo) -> Bool {
+        let on = screens.connected.filter { !settings.excludedScreens.contains($0.id) }
+        return on.count == 1 && on.first?.id == s.id
+    }
+
+    var body: some View {
+        Section {
+            Picker("Onde o Orbe aparece", selection: bind(\.screenMode)) {
+                Text("Na tela onde o cursor está").tag("follow")
+                Text("Em uma tela só").tag("one")
+            }
+            .pickerStyle(.inline)
+            if screens.connected.count < 2 {
+                Text("Só há uma tela conectada agora. O que você escolher aqui passa a valer quando ligar outro monitor.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        } footer: {
+            Text(settings.screenMode == "follow"
+                 ? "O Orbe muda de tela junto com o cursor. Com o painel aberto ou fixado ele fica onde está, até você fechar."
+                 : "O Orbe fica sempre na mesma tela, mesmo que você trabalhe em outra.")
+        }
+
+        if settings.screenMode == "follow" {
+            Section {
+                ForEach(screens.connected) { s in
+                    Toggle(isOn: Binding(
+                        get: { !settings.excludedScreens.contains(s.id) },
+                        set: { on in
+                            var list = settings.excludedScreens.filter { $0 != s.id }
+                            if !on { list.append(s.id) }
+                            settings.excludedScreens = list
+                        })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(s.name + (s.id == screens.currentID ? " (em uso agora)" : ""))
+                            Text(detail(s)).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .disabled(isLastAllowed(s))
+                }
+            } header: {
+                Text("Telas em que o Orbe pode aparecer")
+            } footer: {
+                Text("Desligue as telas em que você não quer o Orbe, como a de uma apresentação. Pelo menos uma fica ligada. Um monitor desligado aqui continua desligado quando você o conecta de novo.")
+            }
+        } else {
+            Section("Tela do Orbe") {
+                Picker("Tela", selection: Binding(
+                    get: {
+                        // Preferências antigas guardavam o número da tela.
+                        let saved = settings.preferredScreen
+                        return NSScreen.screens.first { ScreenManager.displayID($0) == saved }
+                            .map(ScreenManager.stableID) ?? saved
+                    },
+                    set: { settings.preferredScreen = $0 })) {
+                    Text("Automática (tela com notch)").tag("auto")
+                    Text("Tela principal (a da janela em uso)").tag("main")
+                    ForEach(screens.connected) { s in
+                        Text(s.name).tag(s.id)
+                    }
+                    if !["auto", "main", "builtin"].contains(settings.preferredScreen),
+                       !screens.connected.contains(where: { $0.id == settings.preferredScreen }),
+                       !NSScreen.screens.contains(where: { ScreenManager.displayID($0) == settings.preferredScreen }) {
+                        Text("Monitor desconectado").tag(settings.preferredScreen)
+                    }
+                }
+            }
+        }
+
+        Section("Agora") {
+            LabeledContent("Em uso", value: "\(screens.metrics.screenName) · notch \(Int(screens.metrics.notchWidth)) × \(String(format: "%.1f", screens.metrics.notchHeight)) pt" + (screens.metrics.hasPhysicalNotch ? "" : " (simulado)"))
+            LabeledContent("Telas conectadas", value: "\(screens.connected.count)")
+        }
+        Section("Tela cheia") {
+            Picker("Em tela cheia", selection: bind(\.fullscreenBehaviorRaw)) {
+                ForEach(FullscreenBehavior.allCases) { Text($0.title).tag($0.rawValue) }
+            }
         }
     }
 }
@@ -184,19 +279,6 @@ private struct GeneralSection: View {
             if !settings.showMenuBarIcon && !settings.showInDock {
                 Text("Sem ícone na barra de menus e no Dock, abra as configurações com o clique direito no notch.")
                     .font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        Section("Tela") {
-            Picker("Tela preferencial", selection: bind(\.preferredScreen)) {
-                Text("Automática (tela com notch)").tag("auto")
-                Text("Tela principal").tag("main")
-                ForEach(NSScreen.screens, id: \.self) { s in
-                    Text(s.localizedName).tag(ScreenManager.displayID(s))
-                }
-            }
-            LabeledContent("Em uso", value: "\(screens.metrics.screenName) · notch \(Int(screens.metrics.notchWidth)) × \(String(format: "%.1f", screens.metrics.notchHeight)) pt" + (screens.metrics.hasPhysicalNotch ? "" : " (simulado)"))
-            Picker("Em tela cheia", selection: bind(\.fullscreenBehaviorRaw)) {
-                ForEach(FullscreenBehavior.allCases) { Text($0.title).tag($0.rawValue) }
             }
         }
         Section("Comportamento") {
