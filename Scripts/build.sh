@@ -11,6 +11,9 @@ xcodebuild -project Notch.xcodeproj -target Notch -configuration Release SYMROOT
 APP="$ROOT/build/Release/Mac Orbe.app"
 [ -d "$APP" ] || { echo "A compilação falhou."; exit 1; }
 
+# O Info.plist gerado pelo Xcode sai sem a chave do ícone, e o app aparecia sem ícone.
+/usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string AppIcon' "$APP/Contents/Info.plist" 2>/dev/null && echo "Ícone registrado no Info.plist." || true
+
 # Assina com um certificado de desenvolvimento, se existir. Assim o macOS lembra as
 # permissões (calendário, câmera, automação) entre uma atualização e outra.
 # Sem certificado, fica a assinatura local (ad-hoc), que também roda normalmente.

@@ -59,7 +59,20 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 ## Install
 
-You need a Mac with macOS 15 or later and Xcode 16 or later. A MacBook with a notch is ideal. On other screens, Orbe draws an island at the top.
+You need a Mac with macOS 15 or later. A MacBook with a notch is ideal. On other screens, Orbe draws an island at the top.
+
+### Download the app
+
+1. Download `Mac-Orbe.zip` from the [latest release](https://github.com/fhecout/mac-orbe/releases/latest).
+2. Unzip it and move **Mac Orbe** to your Applications folder.
+3. Open it. macOS blocks it the first time, because the app is not notarized by Apple. Close the warning (do not move the app to the Trash).
+4. Go to **System Settings > Privacy & Security**, scroll down to **Security** and click **Open Anyway**. Confirm with your password or Touch ID.
+
+You only need to do this once per version. Because the download has a local (ad-hoc) signature, macOS may ask for permissions such as calendar or camera again after an update.
+
+### Build from source
+
+You also need Xcode 16 or later.
 
 ```bash
 git clone https://github.com/fhecout/mac-orbe.git
@@ -71,7 +84,7 @@ cd mac-orbe && ./Scripts/build.sh --install --open
 
 Prefer not to use git? Click **Code > Download ZIP**, unzip it, open Terminal in the folder and run `./Scripts/build.sh --install --open`.
 
-The script builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it. There is no prebuilt download yet, because the app is not notarized by Apple.
+The script builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it.
 
 ## How to use it
 
@@ -178,7 +191,7 @@ The statuses are `running`, `processing`, `waiting`, `done` and `error`. To conn
 - Music control works with Spotify and Apple Music only.
 - The music visualizer is decorative. It does not read the real audio.
 - The Discord buttons send keyboard shortcuts and need the Accessibility permission. The real mute state is not shown.
-- There is no prebuilt or notarized version.
+- The downloadable version is not notarized by Apple.
 
 ## Contributing
 
@@ -225,7 +238,20 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 
 ## Instalar
 
-Você precisa de um Mac com macOS 15 ou mais novo e do Xcode 16 ou mais novo. O ideal é um MacBook com notch. Em outras telas, o Orbe desenha uma ilha no topo.
+Você precisa de um Mac com macOS 15 ou mais novo. O ideal é um MacBook com notch. Em outras telas, o Orbe desenha uma ilha no topo.
+
+### Baixar o aplicativo
+
+1. Baixe o `Mac-Orbe.zip` na [versão mais recente](https://github.com/fhecout/mac-orbe/releases/latest).
+2. Descompacte e mova o **Mac Orbe** para a pasta Aplicativos.
+3. Abra o aplicativo. O macOS bloqueia na primeira vez, porque ele não é autenticado pela Apple. Feche o aviso (não mova o aplicativo para o Lixo).
+4. Vá em **Ajustes do Sistema > Privacidade e Segurança**, desça até **Segurança** e clique em **Abrir Mesmo Assim**. Confirme com sua senha ou Touch ID.
+
+Isso só é necessário uma vez por versão. Como o download tem assinatura local (ad-hoc), o macOS pode pedir de novo permissões como calendário ou câmera depois de uma atualização.
+
+### Compilar pelo código
+
+Você também precisa do Xcode 16 ou mais novo.
 
 ```bash
 git clone https://github.com/fhecout/mac-orbe.git
@@ -237,7 +263,7 @@ cd mac-orbe && ./Scripts/build.sh --install --open
 
 Não usa git? Clique em **Code > Download ZIP**, descompacte, abra o Terminal na pasta e rode `./Scripts/build.sh --install --open`.
 
-O script compila, instala em `~/Applications/Mac Orbe.app` e abre. Ainda não há versão pronta para baixar, porque o aplicativo não é autenticado pela Apple.
+O script compila, instala em `~/Applications/Mac Orbe.app` e abre.
 
 ## Como usar
 
@@ -311,7 +337,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 
 - O controle de música funciona só com Spotify e Apple Music, e o visualizador é decorativo.
 - Os botões do Discord enviam atalhos de teclado e pedem a permissão de Acessibilidade. O estado real do microfone não aparece.
-- Não há versão pronta nem autenticada pela Apple.
+- A versão para baixar não é autenticada pela Apple.
 
 ## Contribua
 
