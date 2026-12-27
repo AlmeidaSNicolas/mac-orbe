@@ -121,7 +121,7 @@ final class AppSettings: ObservableObject {
 
     // Widgets e integrações
     @Stored("musicEnabled") var musicEnabled = true
-    @Stored("musicAutomation") var musicAutomation = false
+    @Stored("musicAutomation") var musicAutomation = true
     @Stored("calendarEnabled") var calendarEnabled = false
     @Stored("calendarExcluded") var calendarExcluded: [String] = []
     @Stored("privacyMode") var privacyMode = false
