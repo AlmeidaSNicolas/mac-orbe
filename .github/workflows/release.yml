@@ -24,6 +24,8 @@ jobs:
         run: |
           codesign --verify --deep --strict "build/Release/Mac Orbe.app"
           lipo -info "build/Release/Mac Orbe.app/Contents/MacOS/Mac Orbe"
+          test -f "build/Release/Mac Orbe.app/Contents/Resources/AppIcon.icns"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "build/Release/Mac Orbe.app/Contents/Info.plist"
 
       - name: Empacotar
         run: ditto -c -k --sequesterRsrc --keepParent "build/Release/Mac Orbe.app" Mac-Orbe.zip
