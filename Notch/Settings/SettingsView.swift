@@ -3,13 +3,14 @@ import AppKit
 import EventKit
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, screens, appearance, interactions, animations, widgets, hotkeys, privacy, performance, about
+    case general, screens, layout, appearance, interactions, animations, widgets, hotkeys, privacy, performance, about
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .general: return "Geral"
         case .screens: return "Telas"
+        case .layout: return "Painel"
         case .appearance: return "Aparência"
         case .interactions: return "Interações"
         case .animations: return "Animações"
@@ -25,6 +26,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape"
         case .screens: return "display.2"
+        case .layout: return "rectangle.3.group"
         case .appearance: return "paintbrush"
         case .interactions: return "cursorarrow.motionlines"
         case .animations: return "wand.and.stars"
@@ -45,15 +47,29 @@ final class SettingsNavigation: ObservableObject {
 struct SettingsView: View {
     @ObservedObject private var nav = SettingsNavigation.shared
     @ObservedObject private var settings = AppEnvironment.shared.settings
+    @State private var query = ""
 
     var body: some View {
         NavigationSplitView {
             List(selection: Binding(get: { nav.section }, set: { nav.section = $0 ?? .general })) {
-                ForEach(SettingsSection.allCases) { s in
+                ForEach(SettingsSection.allCases.filter { $0.matches(query) }) { s in
                     SettingsSidebarRow(section: s).tag(s)
                 }
             }
+            .overlay {
+                if !SettingsSection.allCases.contains(where: { $0.matches(query) }) {
+                    Text("Nada encontrado para \"\(query)\".")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center).padding()
+                }
+            }
             .safeAreaInset(edge: .top, spacing: 0) { SettingsIdentity() }
+            .searchable(text: $query, placement: .sidebar, prompt: "Buscar ajuste")
+            .onChange(of: query) { _, _ in
+                // Com um resultado só, já abre a página.
+                let hits = SettingsSection.allCases.filter { $0.matches(query) }
+                if !query.isEmpty, let first = hits.first, !hits.contains(nav.section) { nav.section = first }
+            }
             .navigationSplitViewColumnWidth(214)
         } detail: {
             VStack(spacing: 0) {
@@ -63,22 +79,30 @@ struct SettingsView: View {
                     NotchLivePreview().frame(height: 150)
                     Divider()
                 }
-                Form {
-                    switch nav.section {
-                    case .general: GeneralSection()
-                    case .screens: ScreensSection()
-                    case .appearance: AppearanceSection()
-                    case .interactions: InteractionsSection()
-                    case .animations: AnimationsSection()
-                    case .widgets: WidgetsSection()
-                    case .hotkeys: HotkeysSection()
-                    case .privacy: PrivacySection()
-                    case .performance: PerformanceSection()
-                    case .about: AboutSection()
+                if nav.section == .layout {
+                    ScrollView { LayoutEditorPage() }
+                } else {
+                    Form {
+                        switch nav.section {
+                        case .general: GeneralSection()
+                        case .screens: ScreensSection()
+                        case .layout: EmptyView()
+                        case .appearance: AppearanceSection()
+                        case .interactions: InteractionsSection()
+                        case .animations: AnimationsSection()
+                        case .widgets: WidgetsSection()
+                        case .hotkeys: HotkeysSection()
+                        case .privacy: PrivacySection()
+                        case .performance: PerformanceSection()
+                        case .about: AboutSection()
+                        }
                     }
+                    .formStyle(.grouped)
                 }
-                .formStyle(.grouped)
             }
+            // Em tela cheia o conteúdo não estica até virar linhas compridas demais para ler.
+            .frame(maxWidth: 940)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .navigationTitle("Configurações: \(nav.section.title)")
         }
         .frame(minWidth: 860, minHeight: 620)
@@ -211,6 +235,7 @@ private struct GeneralSection: View {
             Text("O macOS não oferece uma forma pública de reorganizar ou esconder itens de outros aplicativos na barra de menus, então o Mac Orbe só controla os próprios indicadores.")
                 .font(.caption).foregroundStyle(.secondary)
         }
+        BackupSection()
     }
 }
 
@@ -319,43 +344,12 @@ private struct WidgetsSection: View {
     @State private var newRepo = ""
 
     var body: some View {
-        Section("Páginas") {
-            ForEach(Array(layout.pages.enumerated()), id: \.element.id) { index, page in
-                DisclosureGroup {
-                    TextField("Nome", text: Binding(get: { layout.pages[index].name }, set: { layout.pages[index].name = $0 }))
-                    ForEach(page.widgets) { w in
-                        HStack {
-                            Label(w.kind.title, systemImage: w.kind.symbol)
-                            Spacer()
-                            Picker("", selection: Binding(get: { w.size }, set: { newSize in
-                                if let i = layout.pages[index].widgets.firstIndex(where: { $0.id == w.id }) {
-                                    layout.pages[index].widgets[i].size = newSize
-                                }
-                            })) {
-                                ForEach(w.kind.supportedSizes) { Text($0.title).tag($0) }
-                            }
-                            .labelsHidden().frame(width: 170)
-                            Button(role: .destructive) {
-                                layout.pages[index].widgets.removeAll { $0.id == w.id }
-                            } label: { Image(systemName: "minus.circle") }
-                            .buttonStyle(.borderless)
-                        }
-                    }
-                    .onMove { from, to in layout.pages[index].widgets.move(fromOffsets: from, toOffset: to) }
-                    Menu("Adicionar widget") {
-                        ForEach(WidgetKind.allCases) { kind in
-                            Button(kind.title) { layout.pages[index].widgets.append(WidgetInstance(kind: kind, size: kind.defaultSize)) }
-                        }
-                    }
-                } label: {
-                    Label("\(page.name) · \(page.widgets.count) \(page.widgets.count == 1 ? "widget" : "widgets")", systemImage: page.symbol)
-                }
-            }
-            HStack {
-                Button("Nova página") { layout.addPage() }
-                Button("Editar no próprio notch") { AppEnvironment.shared.manager.setEditing(true) }
-                Spacer()
-                Button("Restaurar padrão") { layout.reset() }
+        Section {
+            LabeledContent {
+                Button("Abrir o editor") { SettingsNavigation.shared.section = .layout }
+            } label: {
+                Text("Páginas e widgets do painel")
+                Text("\(layout.pages.count) páginas · mover, redimensionar e adicionar pelo catálogo")
             }
         }
         Section("Música") {

@@ -122,14 +122,18 @@ final class AppEnvironment {
     func showSettings(section: SettingsSection? = nil) {
         if settingsWindow == nil {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 880, height: 660),
-                                  styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+                                  styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                                   backing: .buffered, defer: false)
             window.title = "Configurações do Mac Orbe"
             // O nome da página já aparece no cabeçalho; o título fica só para o Mission Control e o VoiceOver.
             window.titleVisibility = .hidden
             window.titlebarAppearsTransparent = true
             window.isReleasedWhenClosed = false
+            // Pode ser redimensionada e ir para tela cheia pelo botão verde; o tamanho fica guardado.
+            window.collectionBehavior.insert(.fullScreenPrimary)
+            window.minSize = NSSize(width: 860, height: 620)
             window.center()
+            window.setFrameAutosaveName("MacOrbeSettings")
             window.contentView = NSHostingView(rootView: SettingsView())
             settingsWindow = window
         }

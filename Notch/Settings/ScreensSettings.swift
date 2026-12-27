@@ -55,7 +55,7 @@ struct ScreensSection: View {
 
     var body: some View {
         Section {
-            DisplayMap(screens: list, activeID: activeID, accent: settings.accent,
+            DisplayMap(screens: list, activeID: activeID, accent: settings.accentFill,
                        isOn: isOn, isLocked: isLastOn) { set($0, on: !isOn($0)) }
                 .listRowInsets(EdgeInsets())
         } footer: {
@@ -67,7 +67,7 @@ struct ScreensSection: View {
         Section {
             ForEach(Array(list.enumerated()), id: \.element.id) { index, s in
                 HStack(spacing: 12) {
-                    DisplayNumber(index + 1, on: isOn(s), accent: settings.accent)
+                    DisplayNumber(index + 1, on: isOn(s), accent: settings.accentFill)
                     Image(systemName: s.hasNotch ? "laptopcomputer" : "display")
                         .font(.system(size: 17))
                         .foregroundStyle(isOn(s) ? .primary : .secondary)
@@ -112,7 +112,7 @@ struct ScreensSection: View {
                 Text("Monitores")
                 Spacer()
                 if list.count > 1 {
-                    Button("Identificar") { ScreenIdentifier.shared.flash(accent: settings.accent) }
+                    Button("Identificar") { ScreenIdentifier.shared.flash(accent: settings.accentFill) }
                         .controlSize(.small)
                         .help("Mostra o número de cada monitor na própria tela por alguns segundos")
                 }

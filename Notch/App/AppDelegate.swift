@@ -123,6 +123,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 f.size.height = CGFloat(Double(arg) ?? 660)
                 w.setFrame(f, display: true)
             }
+        case "export":
+            try? SettingsBackup.data(settings: env.settings, layout: env.layout).write(to: URL(fileURLWithPath: arg))
+        case "import":
+            guard let data = try? Data(contentsOf: URL(fileURLWithPath: arg)) else { return "sem arquivo" }
+            do { return "\(try SettingsBackup.apply(data, settings: env.settings, layout: env.layout)) aplicadas" }
+            catch { return (error as? LocalizedError)?.errorDescription ?? "erro" }
+        case "fullscreen":
+            NSApp.windows.first { $0.isVisible && $0.styleMask.contains(.miniaturizable) }?.toggleFullScreen(nil)
+        case "search": return SettingsSection.allCases.filter { $0.matches(arg) }.map(\.rawValue).joined(separator: ",")
+        case "layout":
+            // Mexe nas páginas como o editor faz: add=<tipo>, dup, right, left, del, cols=<n>, reset.
+            let parts = arg.split(separator: ":").map(String.init)
+            switch parts.first {
+            case "add": if let k = WidgetKind(rawValue: parts.last ?? "") { env.layout.add(k) }
+            case "dup": env.layout.duplicateCurrentPage()
+            case "right": env.layout.movePage(by: 1)
+            case "left": env.layout.movePage(by: -1)
+            case "del": env.layout.removeCurrentPage()
+            case "cols": env.layout.setColumns(Int(parts.last ?? "") ?? 12)
+            case "reset": env.layout.reset()
+            case "select": LayoutEditorPage.initialSelection = env.layout.currentPage.widgets.first?.id
+            default: break
+            }
+            return env.layout.pages.enumerated().map { "\($0.offset == env.layout.safeIndex ? "*" : "")\($0.element.name)[\($0.element.columnCount)]:" + $0.element.widgets.map(\.kind.rawValue).joined(separator: "+") }.joined(separator: " | ")
         case "settingswin":
             // Número da janela de configurações, para fotografar só ela.
             return NSApp.windows.first { $0.isVisible && $0.styleMask.contains(.miniaturizable) }.map { "\($0.windowNumber)" } ?? "0"

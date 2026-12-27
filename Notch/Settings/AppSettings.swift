@@ -185,6 +185,8 @@ final class AppSettings: ObservableObject {
     }
 
     var accent: Color { NotchColors.accent(named: accentName) }
+    /// Cor de destaque para fundos com texto branco por cima (o destaque branco vira cinza).
+    var accentFill: Color { accentName == "white" ? Color(hex: 0x636366) : accent }
 
     /// Tema efetivo, respeitando "Reduzir transparência" do macOS.
     var effectiveTheme: NotchTheme {

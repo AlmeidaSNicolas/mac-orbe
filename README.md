@@ -61,7 +61,9 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 - **Long commands:** put `Scripts/orbe` in front of a build or test, and Orbe tells you when it ends.
 - **Dancing to the beat:** Orbe follows the rhythm of Spotify or Apple Music.
 - **Every monitor:** the notch and its alerts show on all your monitors at once, and the panel opens on the one your cursor is on. In **Settings > Displays** ("Telas") you pick which monitors get Orbe, one by one.
-- **New Settings window:** a sidebar with one icon per page, a short description on each page and a drawing of your monitors in their real arrangement.
+- **New Settings window:** a sidebar with one icon per page, a short description on each page and a drawing of your monitors in their real arrangement. It can be resized and goes full screen.
+- **Panel editor:** in **Settings > Panel** ("Painel") you build each page: drag widgets to reorder, change their size, and add new ones from the widget catalog.
+- **Search and backup:** search any setting from the sidebar, and export or import your settings and pages as a file.
 
 Download alerts, reminders, pull request alerts and dancing to the beat are off until you turn them on in **Settings > Widgets**.
 
@@ -279,7 +281,9 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 - **Comandos demorados:** coloque `Scripts/orbe` na frente de um build ou teste e o Orbe avisa quando acabar.
 - **Dança no ritmo:** o Orbe acompanha as batidas do Spotify ou do Apple Music.
 - **Todos os monitores:** o notch e os avisos aparecem em todos os seus monitores ao mesmo tempo, e o painel abre naquele em que o cursor está. Em **Configurações > Telas** você escolhe, um por um, quais monitores recebem o Orbe.
-- **Configurações novas:** barra lateral com um ícone por página, um resumo em cada página e um desenho dos seus monitores na posição real.
+- **Configurações novas:** barra lateral com um ícone por página, um resumo em cada página e um desenho dos seus monitores na posição real. A janela pode ser redimensionada e vai para tela cheia.
+- **Editor do painel:** em **Configurações > Painel** você monta cada página: arrasta os widgets para trocar de lugar, muda o tamanho e adiciona novos pelo catálogo.
+- **Busca e backup:** procure qualquer ajuste pela barra lateral, e exporte ou importe suas configurações e páginas em um arquivo.
 
 Os avisos de download e de pull request, os lembretes e a dança no ritmo ficam desligados até você ligar em **Configurações > Widgets**.
 
