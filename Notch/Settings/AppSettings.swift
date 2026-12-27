@@ -76,6 +76,10 @@ final class AppSettings: ObservableObject {
     @Stored("showMenuBarIcon") var showMenuBarIcon = true
     @Stored("showInDock") var showInDock = false
     @Stored("preferredScreen") var preferredScreen = "auto"
+    /// "follow": na tela onde o cursor está (padrão). "one": sempre na tela preferencial.
+    @Stored("screenMode") var screenMode = "follow"
+    /// Telas onde o notch não deve aparecer no modo "follow" (identificador estável).
+    @Stored("excludedScreens") var excludedScreens: [String] = []
     @Stored("fullscreenBehavior") var fullscreenBehaviorRaw = FullscreenBehavior.noHover.rawValue
     @Stored("discreetMode") var discreetMode = false
     @Stored("pauseActivities") var pauseActivities = false

@@ -69,6 +69,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "endpull": env.manager.endPull()
         case "sound":
             switch arg { case "close": SoundService.play(.close); case "done": SoundService.play(.done); default: SoundService.play(.open) }
+        case "screens":
+            // Confere a escolha de tela com dois monitores de exemplo: notebook à esquerda, externo à direita.
+            let a = ScreenInfo(id: "A", name: "Notebook", frame: CGRect(x: 0, y: 0, width: 1710, height: 1107), hasNotch: true)
+            let b = ScreenInfo(id: "B", name: "Externo", frame: CGRect(x: 1710, y: 0, width: 2560, height: 1440), hasNotch: false)
+            let inA = CGPoint(x: 800, y: 500), inB = CGPoint(x: 2500, y: 700)
+            func p(_ mode: String, _ pref: String, _ ex: [String], _ c: CGPoint, _ cur: String?, _ list: [ScreenInfo] = [a, b]) -> String {
+                ScreenManager.pick(screens: list, mode: mode, preferred: pref, excluded: ex, main: "B", cursor: c, current: cur)?.id ?? "-"
+            }
+            let cases = [
+                "uma/auto=" + p("one", "auto", [], inB, "A"),
+                "uma/principal=" + p("one", "main", [], inA, "A"),
+                "uma/B=" + p("one", "B", [], inA, "A"),
+                "uma/B-desconectada=" + p("one", "B", [], inA, "A", [a]),
+                "segue/cursorA=" + p("follow", "auto", [], inA, "B"),
+                "segue/cursorB=" + p("follow", "auto", [], inB, "A"),
+                "segue/B-desligada=" + p("follow", "auto", ["B"], inB, "A"),
+                "segue/A-desligada=" + p("follow", "auto", ["A"], inA, "A"),
+                "segue/todas-desligadas=" + p("follow", "auto", ["A", "B"], inB, nil),
+                "segue/so-notebook=" + p("follow", "auto", ["A"], inA, "B", [a]),
+            ]
+            let real = env.screens.connected.map { "\($0.name)[\($0.id.prefix(8))] notch=\($0.hasNotch)" }.joined(separator: ", ")
+            return cases.joined(separator: " ") + " | reais: " + real + " | em uso: " + env.screens.metrics.screenName + " segue=\(env.screens.followsCursor)"
         case "fps": FrameMeter.shared.start(in: env.manager.panel?.contentView)
         case "fpsread": return FrameMeter.shared.report()
         case "stats": return "\(env.manager.state.rawValue) mouse=\(env.manager.mouseEventCount) full=\(env.manager.isFullscreen) ignore=\(env.manager.panel?.ignoresMouseEvents ?? true)"

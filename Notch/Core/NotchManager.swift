@@ -74,8 +74,10 @@ final class NotchManager: ObservableObject {
 
         screens.$metrics.receive(on: DispatchQueue.main).sink { [weak self] m in
             guard let self else { return }
+            let moved = m.screenFrame != self.metrics.screenFrame
             self.metrics = m
             self.positionPanel()
+            if moved { self.checkFullscreen() }
         }.store(in: &cancellables)
 
         activities.$live.receive(on: DispatchQueue.main).sink { [weak self] _ in
@@ -475,6 +477,12 @@ final class NotchManager: ObservableObject {
     private func handleMouse(_ loc: CGPoint, _ type: NSEvent.EventType) {
         guard !prewarming else { return }
         mouseEventCount &+= 1
+        // Com mais de uma tela, o notch vai para a tela onde o cursor está. Só troca fechado,
+        // para um painel aberto ou fixado não sumir da frente de quem está usando.
+        if screens.followsCursor, !metrics.screenFrame.contains(loc),
+           state == .collapsed || state == .compact, type != .leftMouseDown {
+            screens.follow(loc)
+        }
         // Caminho rápido: com o notch fechado e o cursor longe da câmera não há nada a calcular.
         // É o caso de quase todos os eventos do dia, então precisa custar praticamente zero.
         if type == .mouseMoved, state == .collapsed || state == .compact,
@@ -663,6 +671,13 @@ final class NotchManager: ObservableObject {
         let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
         // Em tela cheia a janela da barra de menus sai da lista de janelas visíveis.
         let screenTop = NSScreen.screens.first?.frame.maxY ?? 0
+        // Sem "Os monitores têm Spaces separados", só a tela principal tem barra de menus.
+        // Nas outras a falta dela não quer dizer tela cheia.
+        if !NSScreen.screensHaveSeparateSpaces, let primary = NSScreen.screens.first,
+           primary.frame != metrics.screenFrame {
+            if isFullscreen { isFullscreen = false; applyFullscreenVisibility() }
+            return
+        }
         let menuBarVisible = list.contains { w in
             guard (w[kCGWindowLayer as String] as? Int) == menuLevel,
                   let b = w[kCGWindowBounds as String] as? [String: CGFloat],
