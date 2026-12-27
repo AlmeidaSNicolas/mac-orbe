@@ -118,7 +118,7 @@ The script builds the app, installs it in `~/Applications/Mac Orbe.app` and open
 | `⌃⌥N` | Open | `⌃⌥O` | New note |
 | `⌃⌥M` | Music | `⌃⌥T` | Timer |
 | `⌃⌥C` | Calendar | `⌃⌥P` | Pin |
-| `⌃⌥B` | File tray | | |
+| `⌃⌥B` | File tray | `⇧⌘S` | Screenshot |
 
 You can change every shortcut in Settings.
 
@@ -206,7 +206,7 @@ To connect Claude Code with its official hooks, see [`Documentation/AGENTES.md`]
 
 - No account, no server and no telemetry.
 - Your data stays in `~/Library/Application Support/Notch`.
-- Calendar, camera, automation, Downloads folder and system audio permissions are requested only when you use the feature that needs them.
+- Calendar, camera, automation, Downloads folder, system audio and screen recording (screenshots) permissions are requested only when you use the feature that needs them.
 - Download alerts look only at the names, sizes and download mark of files in the Downloads folder, never at their contents.
 - To dance to the beat, Orbe listens only to Spotify or Apple Music, and only while the panel is open. Nothing is recorded.
 - Clipboard history is off by default. Content marked as confidential, or coming from password managers, is ignored.
@@ -325,7 +325,7 @@ O script compila, instala em `~/Applications/Mac Orbe.app` e abre.
 - **Guardar um arquivo:** arraste até o notch. Só uma referência é guardada, então remover da bandeja nunca apaga nem move o original.
 - **Mais opções:** clique com o botão direito no notch.
 
-Atalhos: `⌃⌥N` abre, `⌃⌥M` música, `⌃⌥C` calendário, `⌃⌥B` bandeja, `⌃⌥O` nova nota, `⌃⌥T` timer e `⌃⌥P` fixa. Todos podem ser trocados em Configurações.
+Atalhos: `⌃⌥N` abre, `⌃⌥M` música, `⌃⌥C` calendário, `⌃⌥B` bandeja, `⌃⌥O` nova nota, `⌃⌥T` timer, `⌃⌥P` fixa e `⇧⌘S` tira print: arraste a área e cole com `⌘V`. Todos podem ser trocados em Configurações.
 
 ## Mude com IA
 
@@ -386,7 +386,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 
 - Sem conta, sem servidor e sem telemetria.
 - Seus dados ficam em `~/Library/Application Support/Notch`.
-- As permissões de calendário, câmera, automação, pasta Downloads e áudio do sistema só são pedidas quando você usa o recurso que precisa delas.
+- As permissões de calendário, câmera, automação, pasta Downloads, áudio do sistema e gravação de tela (prints) só são pedidas quando você usa o recurso que precisa delas.
 - O aviso de download olha só o nome, o tamanho e a marca de download dos arquivos da pasta Downloads, nunca o conteúdo.
 - Para dançar no ritmo, o Orbe ouve só o Spotify ou o Apple Music, e só com o painel aberto. Nada é gravado.
 - O histórico da área de transferência vem desligado e ignora conteúdo confidencial e gerenciadores de senhas.

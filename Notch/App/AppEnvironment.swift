@@ -30,6 +30,7 @@ final class AppEnvironment {
     let headphones: HeadphoneService
     let pulls: PullRequestService
     let rhythm: RhythmService
+    let screenshots: ScreenshotService
     let hotkeys = HotKeyManager()
     private var statusItem: StatusItemController?
     private var settingsWindow: NSWindow?
@@ -45,6 +46,7 @@ final class AppEnvironment {
         agents = AgentService(settings: settings, activities: activities)
         badges = DockBadgeService(settings: settings, activities: activities)
         audio = AudioActivityService(settings: settings, activities: activities, music: music)
+        screenshots = ScreenshotService(activities: activities)
         downloads = DownloadService(settings: settings, activities: activities)
         wellbeing = WellbeingService(settings: settings, activities: activities)
         chat = ChatService(settings: settings, activities: activities)
@@ -73,6 +75,7 @@ final class AppEnvironment {
         statusItem = StatusItemController(env: self)
         hotkeys.onAction = { [weak self] action in self?.perform(action) }
         hotkeys.start()
+        screenshots.onActiveChange = { [weak self] in self?.manager.suspended = $0 }
         applyDockPolicy()
     }
 
@@ -83,6 +86,7 @@ final class AppEnvironment {
         case .calendar: manager.open(showing: .calendar, pin: true)
         case .tray: manager.open(showing: .fileTray, pin: true)
         case .pin: manager.togglePin()
+        case .screenshot: screenshots.start()
         case .timer:
             if !timer.isActive { timer.startDefault() }
             manager.open(showing: .timer, pin: true)
