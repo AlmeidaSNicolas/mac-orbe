@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Combine
 
 /// Avisa quando há uma versão nova em Releases. Só consulta e mostra o link: não baixa nem instala nada.
@@ -16,11 +16,15 @@ final class UpdateService: ObservableObject {
     @Published private(set) var status: Status = .idle
 
     private let settings: AppSettings
+    private let activities: ActivityManager
+    /// Versão já anunciada no notch, para a verificação diária não repetir o aviso.
+    private var announced: String?
     private var scheduler: NSBackgroundActivityScheduler?
     private static let latestURL = URL(string: "https://api.github.com/repos/fhecout/mac-orbe/releases/latest")!
 
-    init(settings: AppSettings) {
+    init(settings: AppSettings, activities: ActivityManager) {
         self.settings = settings
+        self.activities = activities
     }
 
     var available: Release? {
@@ -63,9 +67,23 @@ final class UpdateService: ObservableObject {
                     return
                 }
                 let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-                self.status = Self.isNewer(latest.version, than: current) ? .available(latest) : .upToDate
+                guard Self.isNewer(latest.version, than: current) else {
+                    self.status = .upToDate
+                    return
+                }
+                self.status = .available(latest)
+                self.announce(latest)
             }
         }.resume()
+    }
+
+    private func announce(_ release: Release) {
+        guard announced != release.version else { return }
+        announced = release.version
+        activities.post(TemporaryActivity(symbol: "arrow.down.circle.fill", tint: NotchColors.green,
+                                          title: "Mac Orbe \(release.version) saiu", subtitle: "Versão nova disponível",
+                                          actionTitle: "Baixar", action: { NSWorkspace.shared.open(release.url) },
+                                          duration: 8))
     }
 
     private static func parse(_ data: Data) -> Release? {
