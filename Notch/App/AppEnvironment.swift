@@ -31,7 +31,7 @@ final class AppEnvironment {
 
     private init() {
         screens = ScreenManager(settings: settings)
-        updates = UpdateService(settings: settings)
+        updates = UpdateService(settings: settings, activities: activities)
         manager = NotchManager(settings: settings, layout: layout, activities: activities, screens: screens)
         music = MusicService(settings: settings, activities: activities)
         calendar = CalendarService(settings: settings, activities: activities)
