@@ -342,6 +342,9 @@ private struct InteractionsSection: View {
 }
 
 private struct AnimationsSection: View {
+    // Sem observar as preferências, a página não se redesenha e o controle parece travado.
+    @ObservedObject private var settings = AppEnvironment.shared.settings
+
     var body: some View {
         Section("Movimento") {
             SliderRow(title: "Velocidade", value: bind(\.motionSpeed), range: 0.5...2, format: { String(format: "%.1f×", $0) })
@@ -625,6 +628,9 @@ private struct PrivacySection: View {
 }
 
 private struct PerformanceSection: View {
+    // Sem observar as preferências, a página não se redesenha e o controle parece travado.
+    @ObservedObject private var settings = AppEnvironment.shared.settings
+
     var body: some View {
         Section {
             Toggle("Modo econômico", isOn: bind(\.ecoMode))
@@ -659,6 +665,7 @@ private struct AboutSection: View {
             LabeledContent("Versão", value: "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))")
             LabeledContent("Aplicativo", value: "Implementação própria em Swift, SwiftUI e AppKit. Código aberto, licença MIT.")
         }
+        ContributorsSection()
         Section("Licenças") {
             Text("O Mac Orbe não usa bibliotecas de terceiros. Só frameworks da Apple incluídos no macOS.")
         }
