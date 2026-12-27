@@ -184,7 +184,8 @@ The statuses are `running`, `processing`, `waiting`, `done` and `error`. To conn
 - Your data stays in `~/Library/Application Support/Notch`.
 - Calendar, camera and automation permissions are requested only when you turn on the feature.
 - Clipboard history is off by default. Content marked as confidential, or coming from password managers, is ignored.
-- The only internet request is the Spotify album cover, while music is on.
+- The only internet requests are the Spotify album cover, while music is on, and the
+  new version check on GitHub, only if you turn it on in Settings or ask for it.
 
 ## Known limits
 
@@ -331,7 +332,8 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 - Seus dados ficam em `~/Library/Application Support/Notch`.
 - As permissões de calendário, câmera e automação só são pedidas quando você liga o recurso.
 - O histórico da área de transferência vem desligado e ignora conteúdo confidencial e gerenciadores de senhas.
-- A única conexão com a internet é a capa do álbum do Spotify, quando a música está ativa.
+- As únicas conexões com a internet são a capa do álbum do Spotify, quando a música está
+  ativa, e a consulta de versão nova no GitHub, só se você ligar ou pedir nos Ajustes.
 
 ## Limites conhecidos
 
