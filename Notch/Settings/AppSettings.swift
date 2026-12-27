@@ -79,6 +79,7 @@ final class AppSettings: ObservableObject {
     @Stored("fullscreenBehavior") var fullscreenBehaviorRaw = FullscreenBehavior.noHover.rawValue
     @Stored("discreetMode") var discreetMode = false
     @Stored("pauseActivities") var pauseActivities = false
+    @Stored("checkForUpdates") var checkForUpdates = false
 
     // Aparência
     @Stored("theme") var themeRaw = NotchTheme.black.rawValue
