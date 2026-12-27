@@ -161,6 +161,7 @@ struct NotchLivePreview: View {
 private struct GeneralSection: View {
     @ObservedObject private var settings = AppEnvironment.shared.settings
     @ObservedObject private var screens = AppEnvironment.shared.screens
+    @ObservedObject private var updates = AppEnvironment.shared.updates
     @State private var launch = AppEnvironment.shared.launchAtLogin
     @State private var launchError = false
 
@@ -203,6 +204,21 @@ private struct GeneralSection: View {
             Toggle("Pausar avisos temporários", isOn: bind(\.pauseActivities))
             LabeledContent("Idioma", value: "Português (Brasil)")
         }
+        Section("Atualizações") {
+            Toggle("Avisar quando houver versão nova", isOn: Binding(get: { settings.checkForUpdates }, set: {
+                settings.checkForUpdates = $0
+                updates.start()
+            }))
+            LabeledContent(updateStatus) {
+                if let release = updates.available {
+                    Link("Baixar", destination: release.url)
+                } else {
+                    Button("Verificar agora") { updates.check() }.disabled(updates.status == .checking)
+                }
+            }
+            Text("Desligado, o Mac Orbe não consulta nada sozinho. Ligado, pergunta ao GitHub qual é a última versão ao abrir e uma vez por dia. Nada é baixado nem instalado.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
         Section("Indicadores na barra de menus") {
             ForEach([("timer", "Temporizador"), ("battery", "Bateria"), ("music", "Música")], id: \.0) { key, title in
                 Toggle(title, isOn: Binding(
@@ -215,6 +231,18 @@ private struct GeneralSection: View {
             }
             Text("O macOS não oferece uma forma pública de reorganizar ou esconder itens de outros aplicativos na barra de menus, então o Mac Orbe só controla os próprios indicadores.")
                 .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+private extension GeneralSection {
+    var updateStatus: String {
+        switch updates.status {
+        case .idle: return "Versão \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")"
+        case .checking: return "Verificando…"
+        case .upToDate: return "Você está na versão mais recente"
+        case .failed: return "Não foi possível verificar"
+        case .available(let release): return "Versão \(release.version) disponível"
         }
     }
 }
@@ -517,7 +545,7 @@ private struct PrivacySection: View {
                 } message: {
                     Text("Seus arquivos originais não são tocados. Esta ação não pode ser desfeita.")
                 }
-            Text("Sem telemetria, sem conta, sem servidor. A única conexão de rede é a capa do álbum do Spotify, quando a música está ativa.")
+            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são a capa do álbum do Spotify, quando a música está ativa, e a consulta de versão nova no GitHub, se você ligar ou pedir.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
