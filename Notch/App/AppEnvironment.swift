@@ -24,12 +24,14 @@ final class AppEnvironment {
     let audio: AudioActivityService
     let whatsapp = WhatsAppFavorites()
     let mirror = MirrorService()
+    let updates: UpdateService
     let hotkeys = HotKeyManager()
     private var statusItem: StatusItemController?
     private var settingsWindow: NSWindow?
 
     private init() {
         screens = ScreenManager(settings: settings)
+        updates = UpdateService(settings: settings)
         manager = NotchManager(settings: settings, layout: layout, activities: activities, screens: screens)
         music = MusicService(settings: settings, activities: activities)
         calendar = CalendarService(settings: settings, activities: activities)
@@ -52,6 +54,7 @@ final class AppEnvironment {
         agents.start()
         badges.start()
         audio.start()
+        updates.start()
         statusItem = StatusItemController(env: self)
         hotkeys.onAction = { [weak self] action in self?.perform(action) }
         hotkeys.start()
@@ -152,6 +155,7 @@ final class AppEnvironment {
         notes.deleteAll()
         for name in ["layout", "layout2", "layout3", "layout4", "tray", "clipboard", "notes", "shortcuts", "shortcuts2", "whatsapp"] { JSONStore.remove(name) }
         settings.resetAll()
+        updates.start()
         layout.reset()
     }
 }
