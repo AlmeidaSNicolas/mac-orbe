@@ -24,6 +24,12 @@ final class AppEnvironment {
     let audio: AudioActivityService
     let whatsapp = WhatsAppFavorites()
     let mirror = MirrorService()
+    let downloads: DownloadService
+    let wellbeing: WellbeingService
+    let chat: ChatService
+    let headphones: HeadphoneService
+    let pulls: PullRequestService
+    let rhythm: RhythmService
     let hotkeys = HotKeyManager()
     private var statusItem: StatusItemController?
     private var settingsWindow: NSWindow?
@@ -39,6 +45,12 @@ final class AppEnvironment {
         agents = AgentService(settings: settings, activities: activities)
         badges = DockBadgeService(settings: settings, activities: activities)
         audio = AudioActivityService(settings: settings, activities: activities, music: music)
+        downloads = DownloadService(settings: settings, activities: activities)
+        wellbeing = WellbeingService(settings: settings, activities: activities)
+        chat = ChatService(settings: settings, activities: activities)
+        headphones = HeadphoneService(settings: settings, activities: activities)
+        pulls = PullRequestService(settings: settings, activities: activities)
+        rhythm = RhythmService(settings: settings)
     }
 
     func start() {
@@ -52,6 +64,12 @@ final class AppEnvironment {
         agents.start()
         badges.start()
         audio.start()
+        downloads.start()
+        wellbeing.start()
+        chat.onLayout = { [weak self] in self?.manager.objectWillChange.send() }
+        chat.locate()
+        headphones.start()
+        pulls.start()
         statusItem = StatusItemController(env: self)
         hotkeys.onAction = { [weak self] action in self?.perform(action) }
         hotkeys.start()
@@ -103,10 +121,12 @@ final class AppEnvironment {
 
     func showSettings(section: SettingsSection? = nil) {
         if settingsWindow == nil {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 560),
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 880, height: 660),
                                   styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
                                   backing: .buffered, defer: false)
             window.title = "Configurações do Mac Orbe"
+            // O nome da página já aparece no cabeçalho; o título fica só para o Mission Control e o VoiceOver.
+            window.titleVisibility = .hidden
             window.titlebarAppearsTransparent = true
             window.isReleasedWhenClosed = false
             window.center()

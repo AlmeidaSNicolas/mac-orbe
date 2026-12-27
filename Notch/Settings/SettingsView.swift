@@ -48,13 +48,18 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(SettingsSection.allCases, selection: Binding(get: { nav.section }, set: { nav.section = $0 ?? .general })) { s in
-                Label(s.title, systemImage: s.symbol).tag(s)
+            List(selection: Binding(get: { nav.section }, set: { nav.section = $0 ?? .general })) {
+                ForEach(SettingsSection.allCases) { s in
+                    SettingsSidebarRow(section: s).tag(s)
+                }
             }
-            .navigationSplitViewColumnWidth(190)
+            .safeAreaInset(edge: .top, spacing: 0) { SettingsIdentity() }
+            .navigationSplitViewColumnWidth(214)
         } detail: {
             VStack(spacing: 0) {
+                SettingsPageHeader(section: nav.section)
                 if nav.section == .appearance || nav.section == .animations || nav.section == .interactions {
+                    Divider().padding(.top, 10)
                     NotchLivePreview().frame(height: 150)
                     Divider()
                 }
@@ -74,9 +79,9 @@ struct SettingsView: View {
                 }
                 .formStyle(.grouped)
             }
-            .navigationTitle(nav.section.title)
+            .navigationTitle("Configurações: \(nav.section.title)")
         }
-        .frame(minWidth: 780, minHeight: 560)
+        .frame(minWidth: 860, minHeight: 620)
         .tint(settings.accent)
     }
 }
@@ -100,98 +105,6 @@ private struct SliderRow: View {
                 Text(format(value.wrappedValue)).monospacedDigit().foregroundStyle(.secondary).frame(width: 64, alignment: .trailing)
             }
             .frame(width: 300)
-        }
-    }
-}
-
-// MARK: - Telas
-
-private struct ScreensSection: View {
-    @ObservedObject private var settings = AppEnvironment.shared.settings
-    @ObservedObject private var screens = AppEnvironment.shared.screens
-
-    private func detail(_ s: ScreenInfo) -> String {
-        let size = "\(Int(s.frame.width)) × \(Int(s.frame.height))"
-        return (s.hasNotch ? "Com notch" : "Sem notch, o Orbe aparece como uma ilha no topo") + " · " + size
-    }
-
-    /// Com todas desligadas o Orbe volta para a tela padrão, então a última ligada não pode ser desligada.
-    private func isLastAllowed(_ s: ScreenInfo) -> Bool {
-        let on = screens.connected.filter { !settings.excludedScreens.contains($0.id) }
-        return on.count == 1 && on.first?.id == s.id
-    }
-
-    var body: some View {
-        Section {
-            Picker("Onde o Orbe aparece", selection: bind(\.screenMode)) {
-                Text("Na tela onde o cursor está").tag("follow")
-                Text("Em uma tela só").tag("one")
-            }
-            .pickerStyle(.inline)
-            if screens.connected.count < 2 {
-                Text("Só há uma tela conectada agora. O que você escolher aqui passa a valer quando ligar outro monitor.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-        } footer: {
-            Text(settings.screenMode == "follow"
-                 ? "O Orbe muda de tela junto com o cursor. Com o painel aberto ou fixado ele fica onde está, até você fechar."
-                 : "O Orbe fica sempre na mesma tela, mesmo que você trabalhe em outra.")
-        }
-
-        if settings.screenMode == "follow" {
-            Section {
-                ForEach(screens.connected) { s in
-                    Toggle(isOn: Binding(
-                        get: { !settings.excludedScreens.contains(s.id) },
-                        set: { on in
-                            var list = settings.excludedScreens.filter { $0 != s.id }
-                            if !on { list.append(s.id) }
-                            settings.excludedScreens = list
-                        })) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(s.name + (s.id == screens.currentID ? " (em uso agora)" : ""))
-                            Text(detail(s)).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    .disabled(isLastAllowed(s))
-                }
-            } header: {
-                Text("Telas em que o Orbe pode aparecer")
-            } footer: {
-                Text("Desligue as telas em que você não quer o Orbe, como a de uma apresentação. Pelo menos uma fica ligada. Um monitor desligado aqui continua desligado quando você o conecta de novo.")
-            }
-        } else {
-            Section("Tela do Orbe") {
-                Picker("Tela", selection: Binding(
-                    get: {
-                        // Preferências antigas guardavam o número da tela.
-                        let saved = settings.preferredScreen
-                        return NSScreen.screens.first { ScreenManager.displayID($0) == saved }
-                            .map(ScreenManager.stableID) ?? saved
-                    },
-                    set: { settings.preferredScreen = $0 })) {
-                    Text("Automática (tela com notch)").tag("auto")
-                    Text("Tela principal (a da janela em uso)").tag("main")
-                    ForEach(screens.connected) { s in
-                        Text(s.name).tag(s.id)
-                    }
-                    if !["auto", "main", "builtin"].contains(settings.preferredScreen),
-                       !screens.connected.contains(where: { $0.id == settings.preferredScreen }),
-                       !NSScreen.screens.contains(where: { ScreenManager.displayID($0) == settings.preferredScreen }) {
-                        Text("Monitor desconectado").tag(settings.preferredScreen)
-                    }
-                }
-            }
-        }
-
-        Section("Agora") {
-            LabeledContent("Em uso", value: "\(screens.metrics.screenName) · notch \(Int(screens.metrics.notchWidth)) × \(String(format: "%.1f", screens.metrics.notchHeight)) pt" + (screens.metrics.hasPhysicalNotch ? "" : " (simulado)"))
-            LabeledContent("Telas conectadas", value: "\(screens.connected.count)")
-        }
-        Section("Tela cheia") {
-            Picker("Em tela cheia", selection: bind(\.fullscreenBehaviorRaw)) {
-                ForEach(FullscreenBehavior.allCases) { Text($0.title).tag($0.rawValue) }
-            }
         }
     }
 }
@@ -398,6 +311,12 @@ private struct WidgetsSection: View {
     @ObservedObject private var settings = AppEnvironment.shared.settings
     @ObservedObject private var calendar = AppEnvironment.shared.calendar
     @ObservedObject private var timer = AppEnvironment.shared.timer
+    @ObservedObject private var downloads = AppEnvironment.shared.downloads
+    @ObservedObject private var wellbeing = AppEnvironment.shared.wellbeing
+    @ObservedObject private var chat = AppEnvironment.shared.chat
+    @ObservedObject private var pulls = AppEnvironment.shared.pulls
+    @ObservedObject private var rhythm = AppEnvironment.shared.rhythm
+    @State private var newRepo = ""
 
     var body: some View {
         Section("Páginas") {
@@ -429,7 +348,7 @@ private struct WidgetsSection: View {
                         }
                     }
                 } label: {
-                    Label("\(page.name) · \(page.widgets.count) widgets", systemImage: page.symbol)
+                    Label("\(page.name) · \(page.widgets.count) \(page.widgets.count == 1 ? "widget" : "widgets")", systemImage: page.symbol)
                 }
             }
             HStack {
@@ -447,6 +366,13 @@ private struct WidgetsSection: View {
                 settings.pauseMusicOnVideo = $0; AppEnvironment.shared.audio.reschedule() }))
             Toggle("Retomar a música depois", isOn: bind(\.resumeMusicAfter))
             Text("O Mac Orbe só retoma a música que ele mesmo pausou, e só se você não tiver mexido no player nesse meio tempo. Ele sabe que há uma chamada ou um vídeo porque o macOS informa quais apps estão usando o microfone ou tocando som; nada é gravado.")
+                .font(.caption).foregroundStyle(.secondary)
+            Toggle("O Orbe dança no ritmo da música", isOn: bind(\.danceToMusic))
+            if settings.danceToMusic, rhythm.silent {
+                Text("Só está chegando silêncio. Libere o Mac Orbe em Ajustes do Sistema, Privacidade e Segurança, Gravação de Tela e Áudio do Sistema.")
+                    .font(.caption).foregroundStyle(.orange)
+            }
+            Text("Com isto ligado, o Orbe ouve só o som do Spotify ou do Apple Music, e só com o painel aberto, para pular nas batidas: música agitada, ele agita; música calma, ele acalma. Nada é gravado. O macOS pede a permissão de áudio do sistema na primeira vez. Desligado, ele dança num ritmo fixo.")
                 .font(.caption).foregroundStyle(.secondary)
             Toggle("Controle por Automação (Apple Music e Spotify)", isOn: bind(\.musicAutomation))
             Text("YouTube, Safari e Chrome não oferecem interface pública de controle, então não aparecem aqui.").font(.caption).foregroundStyle(.secondary)
@@ -468,6 +394,68 @@ private struct WidgetsSection: View {
             Stepper("Pausa do Pomodoro: \(timer.breakMinutes) min", value: $timer.breakMinutes, in: 1...30)
             Stepper("Meta diária de concentração: \(timer.goalMinutes) min", value: $timer.goalMinutes, in: 15...600, step: 15)
             Toggle("Som ao terminar", isOn: bind(\.timerSound))
+        }
+        Section("Avisos do Orbe") {
+            Toggle("Avisar quando um download terminar", isOn: Binding(get: { settings.downloadAlerts }, set: {
+                settings.downloadAlerts = $0; AppEnvironment.shared.downloads.start() }))
+            if settings.downloadAlerts, downloads.denied {
+                Text("O macOS não liberou a pasta Downloads. Libere em Ajustes do Sistema, Privacidade e Segurança, Arquivos e Pastas.")
+                    .font(.caption).foregroundStyle(.orange)
+            }
+            Text("O Mac Orbe olha só o nome e o tamanho do que chega na pasta Downloads. O macOS pede a permissão da pasta quando você liga esta opção.")
+                .font(.caption).foregroundStyle(.secondary)
+            Toggle("Lembrar de beber água", isOn: Binding(get: { settings.waterReminders }, set: {
+                settings.waterReminders = $0; AppEnvironment.shared.wellbeing.start() }))
+            if settings.waterReminders {
+                Stepper("A cada \(settings.waterInterval) min", value: Binding(get: { settings.waterInterval }, set: {
+                    settings.waterInterval = $0; AppEnvironment.shared.wellbeing.start() }), in: 15...180, step: 15)
+                LabeledContent("Copos hoje", value: "\(wellbeing.glasses)")
+            }
+            Toggle("Lembrar de fazer uma pausa", isOn: Binding(get: { settings.breakReminders }, set: {
+                settings.breakReminders = $0; AppEnvironment.shared.wellbeing.start() }))
+            if settings.breakReminders {
+                Stepper("Depois de \(settings.breakInterval) min direto no Mac", value: Binding(get: { settings.breakInterval }, set: {
+                    settings.breakInterval = $0; AppEnvironment.shared.wellbeing.start() }), in: 20...120, step: 10)
+            }
+            Text("Os lembretes não aparecem se você já estiver longe do Mac. O copinho foi ideia do Matheus Alcantara.")
+                .font(.caption).foregroundStyle(.secondary)
+            Toggle("Humor do Orbe (sono com bateria fraca, suor com o Mac pesado)", isOn: bind(\.orbeMoods))
+            Toggle("Avisar quando um fone Bluetooth conectar", isOn: bind(\.headphoneAlerts))
+        }
+        Section("Código") {
+            ForEach(settings.watchedRepos, id: \.self) { repo in
+                HStack {
+                    Text(repo).font(.system(.body, design: .monospaced))
+                    Spacer()
+                    Text(pulls.status[repo] ?? "").foregroundStyle(.secondary)
+                    Button { settings.watchedRepos.removeAll { $0 == repo }; pulls.start() } label: { Image(systemName: "minus.circle") }
+                        .buttonStyle(.borderless)
+                }
+            }
+            HStack {
+                TextField("Repositório público (ex.: fhecout/mac-orbe)", text: $newRepo)
+                Button("Acompanhar") {
+                    let repo = newRepo.trimmingCharacters(in: .whitespaces)
+                    if PullRequestService.isValid(repo), !settings.watchedRepos.contains(repo) {
+                        settings.watchedRepos.append(repo)
+                        pulls.start()
+                    }
+                    newRepo = ""
+                }
+                .disabled(!PullRequestService.isValid(newRepo.trimmingCharacters(in: .whitespaces)))
+            }
+            Text("O Orbe avisa quando chega um pull request novo. A consulta é feita ao GitHub a cada 5 minutos, sem conta, e vale só para repositórios públicos. Para avisar quando um build ou um comando termina, use Scripts/orbe (veja Documentation/AGENTES.md).")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        Section("ChatGPT") {
+            Picker("Quando eu perguntar pelo cartão", selection: bind(\.chatMode)) {
+                Text("Perguntar na primeira vez").tag("ask")
+                Text("Responder dentro do Mac Orbe").tag("inline")
+                Text("Copiar e abrir o ChatGPT").tag("app")
+            }
+            LabeledContent("Codex", value: chat.codexPath ?? "Não encontrado neste Mac")
+            Text("A resposta dentro do Mac Orbe vem pelo Codex, a ferramenta oficial da OpenAI, com a conta do ChatGPT que você conectou nele. A pergunta vai para a OpenAI, como iria pelo app. Ela não aparece no histórico do ChatGPT e cada pergunta é independente da anterior.")
+                .font(.caption).foregroundStyle(.secondary)
         }
         Section("Sistema") {
             Toggle("Avisos de bateria (conectou, desconectou, fraca)", isOn: bind(\.batteryAlerts))
@@ -599,7 +587,7 @@ private struct PrivacySection: View {
                 } message: {
                     Text("Seus arquivos originais não são tocados. Esta ação não pode ser desfeita.")
                 }
-            Text("Sem telemetria, sem conta, sem servidor. A única conexão de rede é a capa do álbum do Spotify, quando a música está ativa.")
+            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são só estas: a capa do álbum do Spotify, quando a música está ativa; a pergunta ao ChatGPT, quando você escolhe responder aqui; e a lista de pull requests no GitHub, se você cadastrar um repositório.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
