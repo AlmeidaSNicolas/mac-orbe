@@ -30,7 +30,7 @@ extension SettingsSection {
         case .hotkeys: return "Atalhos de teclado que funcionam em qualquer aplicativo."
         case .privacy: return "Permissões do macOS e o que fica guardado no Mac."
         case .performance: return "Bateria e frequência de atualização."
-        case .about: return "Versão, licenças e diagnóstico."
+        case .about: return "Versão, quem faz o Mac Orbe e diagnóstico."
         }
     }
 }
@@ -49,7 +49,7 @@ extension SettingsSection {
         case .hotkeys: return "atalhos teclado teclas"
         case .privacy: return "permissões câmera calendário automação área de transferência histórico agentes notificações dados apagar"
         case .performance: return "bateria econômico métricas frequência desempenho"
-        case .about: return "versão licenças diagnóstico"
+        case .about: return "versão licenças diagnóstico criador dono contribuições contribuidores quem fez"
         }
     }
 

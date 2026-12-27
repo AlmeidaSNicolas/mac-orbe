@@ -160,6 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             env.settings.objectWillChange.send()
         case "fps": FrameMeter.shared.start(in: env.manager.panel?.contentView)
         case "fpsread": return FrameMeter.shared.report()
+        case "uitest": return Self.exerciseControls(toggles: arg == "all")
         case "stats": return "\(env.manager.state.rawValue) mouse=\(env.manager.mouseEventCount) full=\(env.manager.isFullscreen) ignore=\(env.manager.panel?.ignoresMouseEvents ?? true)"
         default: break
         }
@@ -171,6 +172,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 #if DEBUG
+extension AppDelegate {
+    /// Aciona cada controle real da página aberta em Configurações, confere qual preferência mudou e devolve ao valor anterior.
+    static func exerciseControls(toggles: Bool) -> String {
+        guard let win = NSApp.windows.first(where: { $0.frameAutosaveName == "MacOrbeSettings" }), let root = win.contentView else { return "sem janela" }
+        var controls: [NSControl] = []
+        func walk(_ v: NSView) { if let c = v as? NSControl, c is NSSlider || c is NSSwitch || c is NSPopUpButton || c is NSSegmentedControl || (c as? NSButton)?.allowsMixedState == false && c is NSButton && toggles && (c as! NSButton).title.isEmpty == false && c.className.contains("Check") { controls.append(c) }; v.subviews.forEach(walk) }
+        walk(root)
+        let domain = Bundle.main.bundleIdentifier ?? ""
+        func snap() -> [String: String] { (UserDefaults.standard.persistentDomain(forName: domain) ?? [:]).mapValues { "\($0)" } }
+        func diff(_ a: [String: String], _ b: [String: String]) -> String { Set(a.keys).union(b.keys).filter { a[$0] != b[$0] && !$0.hasPrefix("NS") }.sorted().map { "\($0): \(a[$0] ?? "padrão") > \(b[$0] ?? "padrão")" }.joined(separator: ", ") }
+        var out: [String] = []
+        for c in controls where c.isEnabled {
+            let before = snap(); var what = ""
+            if let s = c as? NSSlider { let old = s.doubleValue; s.doubleValue = old < (s.minValue + s.maxValue) / 2 ? s.maxValue : s.minValue; s.sendAction(s.action, to: s.target); what = "deslizante \(old) > \(s.doubleValue)"
+                let d = diff(before, snap()); s.doubleValue = old; s.sendAction(s.action, to: s.target); out.append("\(what) | \(d.isEmpty ? "NADA MUDOU" : d) | volta: \(diff(before, snap()).isEmpty ? "ok" : "FICOU DIFERENTE")")
+            } else if let s = c as? NSSwitch { guard toggles else { continue }; s.performClick(nil); let d = diff(before, snap()); s.performClick(nil); out.append("chave | \(d.isEmpty ? "NADA MUDOU" : d) | volta: \(diff(before, snap()).isEmpty ? "ok" : "FICOU DIFERENTE")")
+            } else if let p = c as? NSPopUpButton { let old = p.indexOfSelectedItem, n = p.numberOfItems; guard n > 1 else { continue }; let alvo = (old + 1) % n; p.selectItem(at: alvo); if let i = p.selectedItem { _ = p.menu?.performActionForItem(at: p.indexOfSelectedItem); _ = i }; let d = diff(before, snap()); p.selectItem(at: old); _ = p.menu?.performActionForItem(at: old); out.append("menu \(p.itemTitles) | \(d.isEmpty ? "NADA MUDOU" : d) | volta: \(diff(before, snap()).isEmpty ? "ok" : "FICOU DIFERENTE")")
+            } else if let g = c as? NSSegmentedControl { let old = g.selectedSegment, n = g.segmentCount; guard n > 1 else { continue }; g.selectedSegment = (old + 1) % n; g.sendAction(g.action, to: g.target); let d = diff(before, snap()); g.selectedSegment = old; g.sendAction(g.action, to: g.target); out.append("segmentos \(n) | \(d.isEmpty ? "NADA MUDOU" : d) | volta: \(diff(before, snap()).isEmpty ? "ok" : "FICOU DIFERENTE")") }
+        }
+        return out.isEmpty ? "nenhum controle" : out.joined(separator: "\n")
+    }
+}
+
 /// Mede a regularidade dos quadros na thread principal durante uma animação.
 final class FrameMeter: NSObject {
     static let shared = FrameMeter()
