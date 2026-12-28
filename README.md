@@ -62,6 +62,7 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 - **Album cover with no setup:** with Spotify or Apple Music open, the cover, the song name and the controls show up in the panel right away. The first time, macOS asks if Mac Orbe can control the music app. To turn it off, go to **Settings > Widgets**. Made by [Lucas Canto](https://github.com/eulucaslim).
 - **New version alert:** turn it on in **Settings > General ("Geral") > Updates ("Atualizações")** and Orbe tells you in the notch when a new version is out, with a button that opens the download page. It never downloads or installs anything by itself, and it is off by default. Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+- **Orbe looks:** in **Settings > Orbe** pick Original, DJ or Dev and a color. He shows up in the closed notch, naps after 2 idle minutes and follows your Mac Focus (System Settings > Focus > Focus Filters > Mac Orbe).
 
 **New in 0.4.0**
 
@@ -301,6 +302,7 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 
 - **Capa do álbum sem configurar nada:** com o Spotify ou o Apple Music aberto, a capa, o nome da música e os controles já aparecem no painel. Na primeira vez o macOS pergunta se o Mac Orbe pode controlar o aplicativo de música. Para desligar, vá em **Configurações > Widgets**. Feito por [Lucas Canto](https://github.com/eulucaslim).
 - **Aviso de versão nova:** ligue em **Configurações > Geral > Atualizações** e o Orbe avisa no notch quando sair uma versão nova, com um botão que abre a página de download. Ele não baixa nem instala nada sozinho e vem desligado. Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+- **Visuais do Orbe:** em **Configurações > Orbe** escolha entre Original, DJ e Dev e a cor. Ele aparece no notch fechado, tira uma soneca depois de 2 minutos sem uso e muda com o foco do Mac (Ajustes do Sistema > Foco > Filtros de foco > Mac Orbe).
 
 **Novidades da 0.4.0**
 
