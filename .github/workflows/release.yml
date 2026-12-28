@@ -14,6 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Teste do uso
+        run: bash Scripts/testar-uso.sh
+
       - name: Mostrar versão do Xcode
         run: xcodebuild -version
 
