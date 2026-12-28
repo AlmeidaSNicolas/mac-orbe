@@ -372,6 +372,7 @@ private struct WidgetsSection: View {
     @ObservedObject private var chat = AppEnvironment.shared.chat
     @ObservedObject private var pulls = AppEnvironment.shared.pulls
     @ObservedObject private var rhythm = AppEnvironment.shared.rhythm
+    @ObservedObject private var usage = AppEnvironment.shared.usage
     @State private var newRepo = ""
 
     var body: some View {
@@ -446,6 +447,17 @@ private struct WidgetsSection: View {
                 .font(.caption).foregroundStyle(.secondary)
             Toggle("Humor do Orbe (sono com bateria fraca, suor com o Mac pesado)", isOn: bind(\.orbeMoods))
             Toggle("Avisar quando um fone Bluetooth conectar", isOn: bind(\.headphoneAlerts))
+        }
+        Section("Uso dos agentes") {
+            ForEach(usage.accounts) { account in
+                Toggle(isOn: Binding(get: { settings.usageAccounts.contains(account.id) }, set: { usage.setEnabled(account, $0) })) {
+                    Text("Claude Code (\(account.label))")
+                    Text(usage.errors[account.id] ?? "~/\(account.folder.lastPathComponent)")
+                }
+            }
+            if usage.accounts.isEmpty { Text("Não encontrei o Claude Code neste Mac.").foregroundStyle(.secondary) }
+            Text("O anel no notch enche conforme a janela de 5 horas do plano. Para ver as porcentagens, adicione o widget Uso dos agentes em Painel. Ligar uma conta acrescenta o Mac Orbe à status line no settings.json dela; a que você já usa continua funcionando, e uma cópia do arquivo fica ao lado. O número atualiza enquanto você usa o Claude Code, em planos pagos.")
+                .font(.caption).foregroundStyle(.secondary)
         }
         Section("Código") {
             ForEach(settings.watchedRepos, id: \.self) { repo in

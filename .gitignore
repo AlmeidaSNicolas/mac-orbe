@@ -24,6 +24,7 @@ xcuserdata/
 
 # Local AI assistant and editor settings
 .claude/
+.agents/
 CLAUDE.local.md
 .vscode/
 .idea/

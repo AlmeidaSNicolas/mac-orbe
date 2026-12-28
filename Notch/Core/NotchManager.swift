@@ -214,7 +214,11 @@ final class NotchManager: ObservableObject {
 
     /// Estado de repouso: compacto quando existe atividade, fechado caso contrário.
     var baseState: NotchState {
-        (activities.primary != nil && !settings.discreetMode) ? .compact : .collapsed
+        (sideWidth > 0 && !settings.discreetMode) ? .compact : .collapsed
+    }
+
+    var sideWidth: CGFloat {
+        (WidgetMetrics.env?.usage.sideWidth ?? 0) + (activities.primary != nil ? NotchSpacing.compactSide : 0)
     }
 
     var expandedSize: CGSize {
@@ -235,7 +239,7 @@ final class NotchManager: ObservableObject {
         case .collapsed:
             return closed
         case .compact:
-            return CGSize(width: closed.width + NotchSpacing.compactSide * 2, height: closed.height)
+            return CGSize(width: closed.width + sideWidth * 2, height: closed.height)
         case .hovering:
             if peeking { return CGSize(width: max(closed.width + 170, 370), height: closed.height + 48) }
             let base = bodySize(for: baseState)
@@ -287,7 +291,7 @@ final class NotchManager: ObservableObject {
         updateMouseIgnore(NSEvent.mouseLocation)
     }
 
-    private func refreshBaseState() {
+    func refreshBaseState() {
         if state == .collapsed || state == .compact { setState(baseState) }
     }
 
@@ -671,7 +675,7 @@ final class NotchManager: ObservableObject {
     func handleTap() {
         guard settings.openOnClick else { return }
         if state.isClosedFamily || state == .temporaryActivity {
-            if let kind = activities.primary?.kind, state != .temporaryActivity, baseState == .compact {
+            if let kind = activities.primary?.kind ?? (baseState == .compact ? .usage : nil), state != .temporaryActivity, baseState == .compact {
                 open(showing: kind, pin: settings.pinOnClick)
             } else {
                 open(pin: settings.pinOnClick)
