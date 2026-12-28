@@ -324,7 +324,7 @@ private struct OrbeSection: View {
                 ForEach(OrbeMode.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
-            HStack(spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
                 ForEach(OrbeLook.allCases) { card($0) }
             }
             LabeledContent("Cor do visual escolhido") {
