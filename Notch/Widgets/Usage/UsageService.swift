@@ -47,11 +47,13 @@ final class UsageService: ObservableObject {
     func sync() {
         accounts = Self.discover()
         errors = [:]
-        let chosen = Set(settings.usageAccounts)
-        for account in accounts {
-            do { try apply(account, on: chosen.contains(account.id)) } catch { errors[account.id] = Self.message(for: error) }
+        let chosen = accounts.filter { settings.usageAccounts.contains($0.id) }
+        let turnedOff = visible.filter { !chosen.contains($0) }
+        // O settings.json pode ter chave de API: só abre o das contas ligadas e o das que acabaram de ser desligadas.
+        for account in chosen + turnedOff {
+            do { try apply(account, on: chosen.contains(account)) } catch { errors[account.id] = Self.message(for: error) }
         }
-        visible = accounts.filter { chosen.contains($0.id) }
+        visible = chosen
         onVisible?()
     }
 

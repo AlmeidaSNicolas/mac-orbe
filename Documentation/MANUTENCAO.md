@@ -47,7 +47,7 @@ Todas as durações estão em `Motion/MotionTokens.swift` e todas as molas em `M
 
 ## Testar sem o mouse
 
-A compilação Debug aceita comandos em `http://127.0.0.1:47821/debug/<comando>` (`open`, `close`, `page=1`, `edit=1`, `timer=25`, `snapshot=/caminho.png`, `stats`, `uso`, `screens` para conferir a escolha de tela com três monitores de exemplo, `fakescreens=1` e `fakemirror=1` para ver a página Telas e o notch repetido sem outro monitor). Eles não existem na versão Release.
+A compilação Debug aceita comandos em `http://127.0.0.1:47821/debug/<comando>` (`open`, `close`, `page=1`, `edit=1`, `timer=25`, `snapshot=/caminho.png`, `stats`, `uso` (ou `uso=claude` para ligar e desligar a conta), `screens` para conferir a escolha de tela com três monitores de exemplo, `fakescreens=1` e `fakemirror=1` para ver a página Telas e o notch repetido sem outro monitor). Eles não existem na versão Release.
 
 ## Medições (23/12/2026, neste Mac, com `ps` e `top`)
 

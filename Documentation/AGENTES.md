@@ -63,7 +63,7 @@ Em Configurações > Widgets > Uso dos agentes, marque as contas do Claude Code 
 
 O número vem do próprio Claude Code, pelo campo `rate_limits` que ele entrega à [status line](https://code.claude.com/docs/en/statusline) nos planos pagos. Ele só existe depois da primeira resposta da sessão e só atualiza enquanto você usa o Claude Code. Depois da renovação, o anel fica vazio até chegar um número novo.
 
-Ligar uma conta muda só o campo `statusLine` do `settings.json` dela. Se você já tinha uma status line, ela continua rodando, e uma cópia do arquivo fica em `settings.json.antes-do-orbe`. Desligar desfaz a mudança. O script guarda em `~/Library/Application Support/Notch/uso` só as porcentagens e os horários: nada de conversas, credenciais ou rede. Antes de apagar o Mac Orbe, desligue as contas.
+Ligar uma conta muda só o campo `statusLine` do `settings.json` dela. Se você já tinha uma status line, ela continua rodando, e uma cópia do arquivo fica em `settings.json.antes-do-orbe`. Desligar desfaz a mudança. O Mac Orbe só abre o `settings.json` das contas ligadas, e o backup das configurações não leva essa escolha: em outro Mac, é preciso ligar de novo. O script guarda em `~/Library/Application Support/Notch/uso` só as porcentagens e os horários: nada de conversas, credenciais ou rede. Antes de apagar o Mac Orbe, desligue as contas.
 
 `Scripts/testar-uso.sh` confere a leitura e a edição do `settings.json` com arquivos temporários.
 
