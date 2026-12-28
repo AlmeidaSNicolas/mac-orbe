@@ -49,6 +49,11 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
+**New in 0.6.0**
+
+- **Claude Code usage in the notch:** a ring at the edge of the notch fills up as you use the 5-hour window of your plan, and the "Uso dos agentes" widget shows the 5-hour and weekly percentages with the renewal time. It is off by default: turn it on in **Settings > Widgets**. It works on paid plans, uses no network and reads no conversations. Made by [Lucas Canto](https://github.com/eulucaslim).
+- **Installer in `.dmg`:** open it and drag Mac Orbe to your Applications folder.
+
 **New in 0.5.0**
 
 - **Album cover with no setup:** with Spotify or Apple Music open, the cover, the song name and the controls show up in the panel right away. The first time, macOS asks if Mac Orbe can control the music app. To turn it off, go to **Settings > Widgets**. Made by [Lucas Canto](https://github.com/eulucaslim).
@@ -87,9 +92,9 @@ You need a Mac with macOS 15 or later. A MacBook with a notch is ideal. On other
 
 ### Download the app
 
-1. Download `Mac-Orbe.zip` from the [latest release](https://github.com/fhecout/mac-orbe/releases/latest).
-2. Unzip it and move **Mac Orbe** to your Applications folder.
-3. Open it. macOS blocks it the first time, because the app is not notarized by Apple. Close the warning (do not move the app to the Trash).
+1. Download `Mac-Orbe.dmg` from the [latest release](https://github.com/fhecout/mac-orbe/releases/latest).
+2. Open it and drag **Mac Orbe** to the **Applications** folder.
+3. Open Mac Orbe from there. macOS blocks it the first time, because the app is not notarized by Apple. Close the warning (do not move the app to the Trash).
 4. Go to **System Settings > Privacy & Security**, scroll down to **Security** and click **Open Anyway**. Confirm with your password or Touch ID.
 
 You only need to do this once per version. Because the download has a local (ad-hoc) signature, macOS may ask for permissions such as calendar or camera again after an update.
@@ -278,6 +283,11 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
 
+**Novidades da 0.6.0**
+
+- **Uso do Claude Code no notch:** um anel na ponta do notch enche conforme você usa a janela de 5 horas do seu plano, e o widget "Uso dos agentes" mostra as porcentagens de 5 horas e da semana, com a hora da renovação. Vem desligado: ligue em **Configurações > Widgets**. Funciona nos planos pagos, não usa a rede e não lê conversas. Feito por [Lucas Canto](https://github.com/eulucaslim).
+- **Instalador em `.dmg`:** abra e arraste o Mac Orbe para a pasta Aplicativos.
+
 **Novidades da 0.5.0**
 
 - **Capa do álbum sem configurar nada:** com o Spotify ou o Apple Music aberto, a capa, o nome da música e os controles já aparecem no painel. Na primeira vez o macOS pergunta se o Mac Orbe pode controlar o aplicativo de música. Para desligar, vá em **Configurações > Widgets**. Feito por [Lucas Canto](https://github.com/eulucaslim).
@@ -308,9 +318,9 @@ Você precisa de um Mac com macOS 15 ou mais novo. O ideal é um MacBook com not
 
 ### Baixar o aplicativo
 
-1. Baixe o `Mac-Orbe.zip` na [versão mais recente](https://github.com/fhecout/mac-orbe/releases/latest).
-2. Descompacte e mova o **Mac Orbe** para a pasta Aplicativos.
-3. Abra o aplicativo. O macOS bloqueia na primeira vez, porque ele não é autenticado pela Apple. Feche o aviso (não mova o aplicativo para o Lixo).
+1. Baixe o `Mac-Orbe.dmg` na [versão mais recente](https://github.com/fhecout/mac-orbe/releases/latest).
+2. Abra e arraste o **Mac Orbe** para a pasta **Applications** (Aplicativos).
+3. Abra o Mac Orbe por lá. O macOS bloqueia na primeira vez, porque ele não é autenticado pela Apple. Feche o aviso (não mova o aplicativo para o Lixo).
 4. Vá em **Ajustes do Sistema > Privacidade e Segurança**, desça até **Segurança** e clique em **Abrir Mesmo Assim**. Confirme com sua senha ou Touch ID.
 
 Isso só é necessário uma vez por versão. Como o download tem assinatura local (ad-hoc), o macOS pode pedir de novo permissões como calendário ou câmera depois de uma atualização.

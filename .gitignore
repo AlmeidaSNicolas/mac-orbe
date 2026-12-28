@@ -35,3 +35,6 @@ Video/output/
 Video/musica/*.wav
 Video/final/*.mp4
 Documentation/previa-*.png
+
+# Instalador gerado por Scripts/dmg.sh
+Mac-Orbe.dmg
