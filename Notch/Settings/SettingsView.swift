@@ -522,6 +522,7 @@ private struct WidgetsSection: View {
                     Text(usage.errors[account.id] ?? "~/\(account.folder.lastPathComponent)")
                 }
             }
+            Toggle("Mostrar a porcentagem ao lado do anel", isOn: bind(\.usagePercent))
             if usage.accounts.isEmpty { Text("Não encontrei o Claude Code neste Mac.").foregroundStyle(.secondary) }
             ForEach(UsageAgent.allCases) { agent in
                 let isMissing = usage.missingAgents.contains(agent)
