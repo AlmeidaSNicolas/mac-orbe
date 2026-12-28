@@ -48,6 +48,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "open": env.manager.open(pin: true)
         case "close": env.manager.close(force: true)
         case "toggle": env.manager.toggle()
+        case "central": if let t = CentralTab(rawValue: arg) { env.manager.showCentral(t) }
+        case "mixer":
+            // mixer, mixer=vol:<app>:0.5, mixer=mute:<app>, mixer=out:0.4, mixer=in:0.6, mixer=reset
+            let v = arg.split(separator: ":").map(String.init)
+            let id = v.count > 1 ? env.mixer.apps.first { $0.owner.name == v[1] }?.id : nil
+            switch v.first {
+            case "vol": if let id, let x = Double(v.last ?? "") { env.mixer.setVolume(x, app: id) }
+            case "mute": if let id { env.mixer.toggleMute(app: id) }
+            case "out": env.mixer.setVolume(Double(v.last ?? "") ?? 0.5, input: false)
+            case "in": env.mixer.setVolume(Double(v.last ?? "") ?? 0.5, input: true)
+            case "reset": env.mixer.resetApps()
+            default: break
+            }
+            return env.mixer.report
+        case "memoria": PerformancePanel.start = (.memory, env.processes.groups.first { $0.owner.name == arg }?.id)
+        case "processos":
+            return env.processes.groups.sorted { $0.cpu > $1.cpu }.prefix(8).map { String(format: "%@ %.1f%% %.0fMB", $0.owner.name, $0.cpu * 100, $0.memory / 1e6) }.joined(separator: " | ")
+        case "rede":
+            if arg == "ping" { env.network.runPing() }
+            if arg == "velocidade" { env.network.runSpeed() }
+            return "\(env.network.ping) \(env.network.speed) " + env.network.groups.map { String(format: "%@ %.0f/%.0f", $0.owner.name, $0.down, $0.up) }.joined(separator: " | ")
         case "page": env.manager.selectPage(Int(arg) ?? 0)
         case "edit": env.manager.setEditing(arg != "0")
         case "snapshot": snapshot(to: arg)
@@ -178,6 +199,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return env.manager.state.rawValue
     }
     #endif
+
+    func applicationWillTerminate(_ notification: Notification) {
+        AppEnvironment.shared.mixer.shutdown()
+        AppEnvironment.shared.network.shutdown()
+    }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }

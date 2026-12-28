@@ -31,6 +31,8 @@ Pontos que explicam o comportamento:
 - **Foco**: `becomesKeyOnlyIfNeeded` faz o painel só pegar o teclado quando um campo de texto é clicado. Ao fechar, o teclado volta para o aplicativo anterior.
 - **Estados**: `NotchState` tem dez casos. Só o `NotchManager` troca de estado, sempre dentro de uma mola interrompível. Abrir passa por `expanding` (forma cresce, conteúdo entra depois) e fechar por `collapsing` (conteúdo some, forma encolhe).
 - **Atividades**: serviços publicam no `ActivityManager`. Atividades contínuas vão para as laterais por prioridade (temporizador, agentes, música). Os anéis de uso (`UsageService`) ficam sempre visíveis nas pontas e não disputam essa prioridade. Avisos temporários viram um aviso discreto se o painel já estiver aberto, então nunca fecham a bandeja nem o editor.
+- **Som, Desempenho e Rede**: telas de acesso rápido da barra de cima (`Widgets/Central`), abertas por `NotchManager.showCentral`. Só medem enquanto estão à vista. Processos vêm do `ps` e do `libproc`, rede do `nettop` (por pseudoterminal, porque com um cano comum ele segura a saída) e `ProcessOwner` agrupa os ajudantes no aplicativo certo.
+- **Volume por aplicativo**: o macOS não tem esse controle. `AppVolumeTap` recebe o som do app por um process tap, aplica o volume e toca na mesma saída. O app só é silenciado depois que o Orbe comprova que ouve o som dele; sem a permissão, o som continua normal.
 - **Persistência**: JSON simples em vez de SwiftData, porque os dados são poucas listas pequenas.
 
 ## Criar um widget novo

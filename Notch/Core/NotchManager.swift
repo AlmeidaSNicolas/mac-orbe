@@ -17,6 +17,8 @@ final class NotchManager: ObservableObject {
     @Published var pull: CGFloat = 0
     /// Verdadeiro enquanto o notch mostra a prévia em vez de só reagir ao cursor.
     @Published private(set) var peeking = false
+    /// Tela de acesso rápido (som, desempenho ou rede) aberta no lugar da página de widgets.
+    @Published private(set) var central: CentralTab?
     /// O conteúdo do painel já está montado (invisível). Montar custa vários quadros, então isso
     /// acontece antes de a forma começar a crescer, nunca durante a animação.
     @Published private(set) var contentMounted = false
@@ -196,7 +198,11 @@ final class NotchManager: ObservableObject {
     var rowHeight: CGFloat { NotchSpacing.rowHeight * scale }
     var gridSpacing: CGFloat { CGFloat(settings.spacing) }
     /// Largura do painel aberto. A preferência vale para 12 colunas; páginas com mais colunas esticam para os lados.
-    var expandedWidth: CGFloat { width(for: layout.currentPage) }
+    var expandedWidth: CGFloat {
+        guard central != nil else { return width(for: layout.currentPage) }
+        let screen = metrics.screenFrame.width > 400 ? metrics.screenFrame.width - 32 : .greatestFiniteMagnitude
+        return min(screen, max(metrics.notchWidth + 320, CentralTab.width))
+    }
 
     func width(for page: WidgetPage) -> CGFloat {
         let base = max(metrics.notchWidth + 320, CGFloat(settings.expandedWidth))
@@ -222,6 +228,9 @@ final class NotchManager: ObservableObject {
     }
 
     var expandedSize: CGSize {
+        if central != nil {
+            return CGSize(width: expandedWidth, height: metrics.notchHeight + 6 + CentralTab.height + NotchSpacing.panelInset + pull)
+        }
         let rows = layout.rows(for: layout.currentPage)
         let heights = rows.isEmpty ? [rowHeight] : rows.map { WidgetMetrics.height(row: $0) * scale }
         var h = metrics.notchHeight + 6 + heights.reduce(0, +) + CGFloat(heights.count - 1) * gridSpacing + NotchSpacing.panelInset
@@ -366,8 +375,14 @@ final class NotchManager: ObservableObject {
 
     /// Abre o painel já na página que contém o widget pedido.
     func open(showing kind: WidgetKind, pin: Bool = false) {
-        withAnimation(SpringPresets.widget(motion)) { _ = layout.select(kind: kind) }
+        withAnimation(SpringPresets.widget(motion)) { central = nil; _ = layout.select(kind: kind) }
         open(pin: pin)
+    }
+
+    /// Abre som, desempenho ou rede. Tocar de novo no mesmo botão volta para os widgets.
+    func showCentral(_ tab: CentralTab) {
+        withAnimation(SpringPresets.widget(motion)) { central = central == tab ? nil : tab }
+        if !state.isOpenFamily { open(pin: true) }
     }
 
     func close(force: Bool = false) {
@@ -391,6 +406,12 @@ final class NotchManager: ObservableObject {
             }
             phaseWork = work
             DispatchQueue.main.asyncAfter(deadline: .now() + motion.scaled(MotionTokens.contentOut), execute: work)
+            // Na próxima abertura o painel volta para a página de sempre, e nada fica medindo com ele fechado.
+            if central != nil {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                    if self?.state.isClosedFamily == true { self?.central = nil }
+                }
+            }
         }
         if hadKey {
             // Devolve o teclado ao aplicativo que estava em uso.
@@ -436,6 +457,7 @@ final class NotchManager: ObservableObject {
 
     func setEditing(_ on: Bool) {
         if on {
+            if central != nil { withAnimation(SpringPresets.widget(motion)) { central = nil } }
             if !state.showsExpandedContent { open() }
             DispatchQueue.main.asyncAfter(deadline: .now() + (state.showsExpandedContent ? 0 : 0.15)) {
                 self.setState(.editing)
@@ -446,7 +468,7 @@ final class NotchManager: ObservableObject {
     }
 
     func selectPage(_ index: Int) {
-        withAnimation(SpringPresets.widget(motion)) { layout.select(index: index) }
+        withAnimation(SpringPresets.widget(motion)) { central = nil; layout.select(index: index) }
     }
 
     /// Envolve mudanças de layout em animação, para o painel crescer junto com o conteúdo.
@@ -701,7 +723,7 @@ final class NotchManager: ObservableObject {
             return false
         }
         guard state == .expanded || state == .pinned else { return false }
-        if ax > 60, ax > ay * 1.6 {
+        if ax > 60, ax > ay * 1.6, central == nil {
             scrollHandled = true
             withAnimation(SpringPresets.widget(motion)) { layout.step(scrollAccum.x < 0 ? 1 : -1) }
             return true

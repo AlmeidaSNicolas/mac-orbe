@@ -226,13 +226,16 @@ To keep an eye on your Claude Code, Codex, Antigravity and Grok plan limits in t
 - Calendar, camera, Downloads folder, system audio and screen recording (screenshots) permissions are requested only when you use the feature that needs them. Automation is requested the first time Spotify or Apple Music is detected, to show the album cover; you can turn it off in Settings.
 - Download alerts look only at the names, sizes and download mark of files in the Downloads folder, never at their contents.
 - To dance to the beat, Orbe listens only to Spotify or Apple Music, and only while the panel is open. Nothing is recorded.
+- To change the volume of one app, its sound passes through Orbe on the way to the speakers, only while that app is not at 100%. Nothing is recorded.
+- The network screen counts how much data each app uses, never what is in it, and only while it is open.
 - Clipboard history is off by default. Content marked as confidential, or coming from password managers, is ignored.
 - The only internet connections are:
   - the Spotify album cover, while music is on;
   - your question to ChatGPT, sent to OpenAI through Codex, if you choose to get answers in the notch;
   - the pull request list from GitHub, every 5 minutes, if you add a repository;
   - your plan usage, checked by the Codex, Antigravity or Grok tool itself every 15 minutes, only if you turn it on;
-  - the new version check on GitHub, only if you turn it on in Settings or ask for it.
+  - the new version check on GitHub, only if you turn it on in Settings or ask for it;
+  - the ping (to 1.1.1.1) and the macOS speed test (Apple servers), only when you click Test.
 
 ## Known limits
 
@@ -425,13 +428,16 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 - As permissões de calendário, câmera, pasta Downloads, áudio do sistema e gravação de tela (prints) só são pedidas quando você usa o recurso que precisa delas. A de automação é pedida na primeira vez que o Spotify ou o Apple Music é detectado, para mostrar a capa do álbum; dá para desligar nas Configurações.
 - O aviso de download olha só o nome, o tamanho e a marca de download dos arquivos da pasta Downloads, nunca o conteúdo.
 - Para dançar no ritmo, o Orbe ouve só o Spotify ou o Apple Music, e só com o painel aberto. Nada é gravado.
+- Para mudar o volume de um aplicativo, o som dele passa pelo Orbe a caminho do alto-falante, só enquanto esse aplicativo não está em 100%. Nada é gravado.
+- A tela de rede conta quantos dados cada aplicativo usa, nunca o conteúdo, e só enquanto está aberta.
 - O histórico da área de transferência vem desligado e ignora conteúdo confidencial e gerenciadores de senhas.
 - As conexões com a internet são só estas:
   - a capa do álbum do Spotify, quando a música está ativa;
   - a sua pergunta ao ChatGPT, enviada à OpenAI pelo Codex, se você escolher responder no notch;
   - a lista de pull requests do GitHub, a cada 5 minutos, se você cadastrar um repositório;
   - o uso do seu plano, consultado pela própria ferramenta do Codex, Antigravity ou Grok a cada 15 minutos, só se você ligar;
-  - a consulta de versão nova no GitHub, só se você ligar ou pedir nos Ajustes.
+  - a consulta de versão nova no GitHub, só se você ligar ou pedir nos Ajustes;
+  - o ping (para 1.1.1.1) e o teste de velocidade do macOS (servidores da Apple), só quando você clica em Testar.
 
 ## Limites conhecidos
 

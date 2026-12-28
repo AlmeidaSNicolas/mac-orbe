@@ -33,6 +33,9 @@ final class AppEnvironment {
     let headphones: HeadphoneService
     let pulls: PullRequestService
     let rhythm: RhythmService
+    let mixer = AudioMixerService()
+    let processes: ProcessUsageService
+    let network = NetworkUsageService()
     let screenshots: ScreenshotService
     let hotkeys = HotKeyManager()
     private var statusItem: StatusItemController?
@@ -59,6 +62,7 @@ final class AppEnvironment {
         headphones = HeadphoneService(settings: settings, activities: activities)
         pulls = PullRequestService(settings: settings, activities: activities)
         rhythm = RhythmService(settings: settings)
+        processes = ProcessUsageService(settings: settings)
     }
 
     func start() {
@@ -76,6 +80,7 @@ final class AppEnvironment {
             .sink { [weak self] _ in self?.usage.refreshAgents(olderThan: 2 * 60) }
         badges.start()
         audio.start()
+        mixer.start()
         updates.start()
         downloads.start()
         wellbeing.start()
@@ -189,6 +194,7 @@ final class AppEnvironment {
         files.clear()
         clipboard.clear(includingPinned: true)
         notes.deleteAll()
+        mixer.resetApps()
         for name in ["layout", "layout2", "layout3", "layout4", "tray", "clipboard", "notes", "shortcuts", "shortcuts2", "whatsapp"] { JSONStore.remove(name) }
         settings.resetAll()
         usage.sync()

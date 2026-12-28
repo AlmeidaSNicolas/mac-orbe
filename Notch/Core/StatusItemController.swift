@@ -89,6 +89,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         }
         widgets.submenu = sub
         menu.addItem(widgets)
+        for tab in CentralTab.allCases {
+            let i = add(menu, tab.title, #selector(openCentral(_:)))
+            i.representedObject = tab.rawValue
+            i.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: nil)
+        }
         add(menu, "Personalizar widgets…", #selector(edit))
         menu.addItem(.separator())
 
@@ -130,6 +135,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         if let url = env.updates.available?.url { NSWorkspace.shared.open(url) }
     }
     @objc private func quit() { NSApp.terminate(nil) }
+    @objc private func openCentral(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let tab = CentralTab(rawValue: raw), env.manager.central != tab else { return }
+        env.manager.showCentral(tab)
+    }
     @objc private func openWidget(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let kind = WidgetKind(rawValue: raw) else { return }
         env.manager.open(showing: kind, pin: true)
