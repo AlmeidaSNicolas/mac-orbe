@@ -350,8 +350,12 @@ private struct OrbeSection: View {
                 }))
         }
         Section("Modos") {
+            Picker("Modo do Orbe", selection: bind(\.orbeModeRaw)) {
+                Text("Automático").tag("auto")
+                ForEach([OrbeMode.dnd, .work, .personal]) { Text($0.title).tag($0.rawValue) }
+            }
             Text("Depois de 2 minutos sem mexer no Mac, o Orbe tira uma soneca.")
-            Text("Para ele mudar com o foco: Ajustes do Sistema > Foco > escolha o foco > Filtros de foco > Adicionar > Mac Orbe, e escolha o modo.")
+            Text("No automático, para ele mudar com o foco: Ajustes do Sistema > Foco > escolha o foco > Filtros de foco > Adicionar > Mac Orbe, e escolha o modo. Em alguns Macs o macOS não avisa o app; nesse caso, escolha o modo aqui em cima.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
