@@ -456,9 +456,22 @@ private struct WidgetsSection: View {
                 }
             }
             if usage.accounts.isEmpty { Text("Não encontrei o Claude Code neste Mac.").foregroundStyle(.secondary) }
-            Text("O anel no notch enche conforme a janela de 5 horas do plano. Para ver as porcentagens, adicione o widget Uso dos agentes em Painel. Ligar uma conta acrescenta o Mac Orbe à status line no settings.json dela; a que você já usa continua funcionando, e uma cópia do arquivo fica ao lado. O número atualiza enquanto você usa o Claude Code, em planos pagos.")
+            ForEach(UsageAgent.allCases) { agent in
+                let isMissing = usage.missingAgents.contains(agent)
+                Toggle(isOn: Binding(get: { usage.isEnabled(agent) && !isMissing }, set: { usage.setEnabled(agent, $0) })) {
+                    Text(agent.name)
+                    Text(isMissing ? "Não encontrado neste Mac" : usage.errors[agent.id] ?? "Consulta \(agent.company) com o login do \(agent.name)")
+                }
+                .disabled(isMissing)
+            }
+            Text("O anel no notch enche conforme a janela mais curta do plano: 5 horas, quando existe, ou a semana. Para ver as porcentagens, adicione o widget Uso dos agentes em Painel.")
+                .font(.caption).foregroundStyle(.secondary)
+            Text("Claude Code: ligar uma conta acrescenta o Mac Orbe à status line no settings.json dela; a que você já usa continua funcionando, e uma cópia do arquivo fica ao lado. O número atualiza enquanto você usa o Claude Code, em planos pagos.")
+                .font(.caption).foregroundStyle(.secondary)
+            Text("Codex, Antigravity e Grok: o Mac Orbe executa o comando de cada um a cada 15 minutos e ao abrir o painel. A própria ferramenta faz a consulta pela internet. O Mac Orbe não lê o seu login nem muda as configurações delas.")
                 .font(.caption).foregroundStyle(.secondary)
         }
+        .onAppear { usage.locateAgents() }
         Section("Código") {
             ForEach(settings.watchedRepos, id: \.self) { repo in
                 HStack {
@@ -625,7 +638,7 @@ private struct PrivacySection: View {
                 } message: {
                     Text("Seus arquivos originais não são tocados. Esta ação não pode ser desfeita.")
                 }
-            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são só estas: a capa do álbum do Spotify, quando a música está ativa; a pergunta ao ChatGPT, quando você escolhe responder aqui; a lista de pull requests no GitHub, se você cadastrar um repositório; e a consulta de versão nova no GitHub, se você ligar ou pedir.")
+            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são só estas: a capa do álbum do Spotify, quando a música está ativa; a pergunta ao ChatGPT, quando você escolhe responder aqui; a lista de pull requests no GitHub, se você cadastrar um repositório; o uso do plano no Codex, Antigravity e Grok, consultado por eles, se você ligar; e a consulta de versão nova no GitHub, se você ligar ou pedir.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

@@ -1,13 +1,11 @@
 import Foundation
 
-struct UsageWindow: Equatable, Decodable {
+struct UsageWindow: Equatable {
+    enum Kind: Int, CaseIterable { case fiveHours, week, month }
+
+    let kind: Kind
     let usedPercentage: Double
     let resetsAt: Date
-
-    private enum CodingKeys: String, CodingKey {
-        case usedPercentage = "used_percentage"
-        case resetsAt = "resets_at"
-    }
 
     /// Uma sessão parada pode repetir um número antigo. Na mesma janela o uso só cresce, então vale o maior.
     static func newest(_ new: UsageWindow?, _ previous: UsageWindow?) -> UsageWindow? {
@@ -18,22 +16,38 @@ struct UsageWindow: Equatable, Decodable {
     }
 }
 
-struct UsageReading: Equatable, Decodable {
-    let fiveHour: UsageWindow?
-    let week: UsageWindow?
+struct UsageReading: Equatable {
+    let windows: [UsageWindow]
 
-    private enum CodingKeys: String, CodingKey {
-        case fiveHour = "five_hour"
-        case week = "seven_day"
+    init(windows: [UsageWindow]) {
+        self.windows = windows.sorted { $0.kind.rawValue < $1.kind.rawValue }
     }
 
-    static func decode(_ data: Data) throws -> UsageReading {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .secondsSince1970
-        return try decoder.decode(UsageReading.self, from: data)
-    }
+    subscript(kind: UsageWindow.Kind) -> UsageWindow? { windows.first { $0.kind == kind } }
 
     func merged(with previous: UsageReading) -> UsageReading {
-        UsageReading(fiveHour: .newest(fiveHour, previous.fiveHour), week: .newest(week, previous.week))
+        UsageReading(windows: UsageWindow.Kind.allCases.compactMap { .newest(self[$0], previous[$0]) })
+    }
+}
+
+/// Campo `rate_limits` que o Claude Code entrega à status line.
+struct ClaudeRateLimits: Decodable {
+    private struct Window: Decodable {
+        let usedPercentage: Double
+        let resetsAt: Date
+    }
+
+    private let fiveHour: Window?
+    private let sevenDay: Window?
+
+    static func reading(from data: Data) throws -> UsageReading {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        decoder.dateDecodingStrategy = .secondsSince1970
+        let limits = try decoder.decode(ClaudeRateLimits.self, from: data)
+        return UsageReading(windows: [
+            limits.fiveHour.map { UsageWindow(kind: .fiveHours, usedPercentage: $0.usedPercentage, resetsAt: $0.resetsAt) },
+            limits.sevenDay.map { UsageWindow(kind: .week, usedPercentage: $0.usedPercentage, resetsAt: $0.resetsAt) },
+        ].compactMap { $0 })
     }
 }

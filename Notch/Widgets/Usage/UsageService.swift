@@ -5,20 +5,51 @@ struct UsageAccount: Identifiable, Equatable {
     let folder: URL
 
     var id: String { String(folder.lastPathComponent.dropFirst()) }
-    var name: String { "Claude Code" }
     var label: String { id == "claude" ? "padrão" : String(id.dropFirst("claude-".count)) }
     var settingsFile: URL { folder.appendingPathComponent("settings.json").resolvingSymlinksInPath() }
 }
 
+/// O que o notch e o widget mostram, venha de uma conta do Claude Code ou de outro agente.
+struct UsageSource: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let label: String?
+    let logo: String
+
+    init(_ account: UsageAccount) {
+        id = account.id
+        name = "Claude Code"
+        label = account.label
+        logo = "logo-claude"
+    }
+
+    init(_ agent: UsageAgent) {
+        id = agent.id
+        name = agent.name
+        label = nil
+        logo = "logo-\(agent.id)"
+    }
+
+    var fullName: String { [name, label].compactMap { $0 }.joined(separator: " ") }
+}
+
 final class UsageService: ObservableObject {
     @Published private(set) var accounts: [UsageAccount] = []
-    @Published private(set) var visible: [UsageAccount] = []
+    @Published private(set) var visible: [UsageSource] = []
     @Published private(set) var readings: [String: UsageReading] = [:]
     @Published private(set) var errors: [String: String] = [:]
+    @Published private(set) var missingAgents: Set<UsageAgent> = []
     var onVisible: (() -> Void)?
+
+    private static let refreshInterval: TimeInterval = 15 * 60
 
     private let settings: AppSettings
     private let folder = AppPaths.folder("uso")
+    private var connected: [UsageAccount] = []
+    private var locator: CommandLocator?
+    private var lastAttempt: [UsageAgent: Date] = [:]
+    private var running: Set<UsageAgent> = []
+    private var refreshTimer: Timer?
     private var watcher: DispatchSourceFileSystemObject?
     private var expiry: Timer?
     private var scriptURL: URL { folder.appendingPathComponent("claude-statusline.sh") }
@@ -29,6 +60,7 @@ final class UsageService: ObservableObject {
         // Antes do sync: anel criado vazio pode travar em zero durante o ensaio do painel.
         load()
         sync()
+        locateAgents()
         let fd = open(folder.path, O_EVTONLY)
         guard fd >= 0 else { return }
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: .write, queue: .main)
@@ -44,18 +76,106 @@ final class UsageService: ObservableObject {
         sync()
     }
 
+    func setEnabled(_ agent: UsageAgent, _ on: Bool) {
+        settings.usageAgents.removeAll { $0 == agent.id }
+        if on { settings.usageAgents.append(agent.id) }
+        lastAttempt[agent] = nil
+        sync()
+    }
+
     func sync() {
+        syncAccounts()
+        for agent in UsageAgent.allCases where !isEnabled(agent) {
+            readings[agent.id] = nil
+            errors[agent.id] = nil
+        }
+        visible = connected.map(UsageSource.init) + enabledAgents.map(UsageSource.init)
+        onVisible?()
+        scheduleRefresh()
+        refreshAgents(olderThan: Self.refreshInterval)
+    }
+
+    private func syncAccounts() {
         accounts = Self.discover()
-        errors = [:]
         let chosen = accounts.filter { settings.usageAccounts.contains($0.id) }
-        let turnedOff = visible.filter { !chosen.contains($0) }
+        let turnedOff = connected.filter { !chosen.contains($0) }
         // O settings.json pode ter chave de API: só abre o das contas ligadas e o das que acabaram de ser desligadas.
         for account in chosen + turnedOff {
+            errors[account.id] = nil
             do { try apply(account, on: chosen.contains(account)) } catch { errors[account.id] = Self.message(for: error) }
         }
-        visible = chosen
-        onVisible?()
+        connected = chosen
     }
+
+    // MARK: - Agentes consultados por comando
+
+    private var enabledAgents: [UsageAgent] {
+        UsageAgent.allCases.filter { isEnabled($0) && !missingAgents.contains($0) }
+    }
+
+    func isEnabled(_ agent: UsageAgent) -> Bool { settings.usageAgents.contains(agent.id) }
+
+    func locateAgents() {
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let locator = CommandLocator.load()
+            let missing = Set(UsageAgent.allCases.filter { locator.find($0.executable) == nil })
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.locator = locator
+                self.missingAgents = missing
+                self.sync()
+            }
+        }
+    }
+
+    func refreshAgents(olderThan age: TimeInterval) {
+        for agent in enabledAgents where Date().timeIntervalSince(lastAttempt[agent] ?? .distantPast) >= age { refresh(agent) }
+    }
+
+    private func refresh(_ agent: UsageAgent) {
+        guard !running.contains(agent), let locator, let path = locator.find(agent.executable) else { return }
+        running.insert(agent)
+        lastAttempt[agent] = Date()
+        let command = AgentCommand(executable: URL(fileURLWithPath: path), arguments: agent.arguments,
+                                   searchPath: locator.searchPath, input: agent.input, isAnswer: agent.isAnswer)
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let result = Result { try agent.reading(from: command.run()) }
+            DispatchQueue.main.async { self?.finish(agent, result) }
+        }
+    }
+
+    private func finish(_ agent: UsageAgent, _ result: Result<UsageReading, Error>) {
+        running.remove(agent)
+        guard isEnabled(agent) else { return }
+        switch result {
+        case .success(let reading):
+            readings[agent.id] = reading
+            errors[agent.id] = nil
+            scheduleExpiry()
+        case .failure(let error):
+            errors[agent.id] = Self.message(for: error, agent: agent)
+        }
+    }
+
+    private func scheduleRefresh() {
+        refreshTimer?.invalidate()
+        refreshTimer = nil
+        guard !enabledAgents.isEmpty else { return }
+        let timer = Timer(timeInterval: Self.refreshInterval, repeats: true) { [weak self] _ in self?.refreshAgents(olderThan: 60) }
+        timer.tolerance = 60
+        RunLoop.main.add(timer, forMode: .common)
+        refreshTimer = timer
+    }
+
+    private static func message(for error: Error, agent: UsageAgent) -> String {
+        switch error {
+        case AgentCommand.Failure.timedOut: return "Demorou para responder. O Mac Orbe tenta de novo mais tarde."
+        case is AgentCommand.Failure: return "Não respondeu. Abra o \(agent.name) no terminal e confira se a sua conta está conectada."
+        default: return "Não informou o limite do plano. Confira se a sua conta está conectada no \(agent.name)."
+        }
+    }
+
+    // MARK: - Leituras
 
     func eraseReadings() {
         for url in files() { try? FileManager.default.removeItem(at: url) }
@@ -63,9 +183,17 @@ final class UsageService: ObservableObject {
     }
 
     /// Vazia depois da renovação, porque o número antigo deixa de valer.
-    func window(_ account: UsageAccount, _ key: KeyPath<UsageReading, UsageWindow?>) -> UsageWindow? {
-        readings[account.id]?[keyPath: key].flatMap { $0.resetsAt > Date() ? $0 : nil }
+    func window(_ source: UsageSource, _ kind: UsageWindow.Kind) -> UsageWindow? {
+        readings[source.id]?[kind].flatMap { $0.resetsAt > Date() ? $0 : nil }
     }
+
+    /// O Claude Code omite a janela que renovou. Sem a lista fixa, o anel passaria a mostrar a semana no lugar das 5 horas.
+    func kinds(of source: UsageSource) -> [UsageWindow.Kind] {
+        if UsageAgent(rawValue: source.id) == nil { return [.fiveHours, .week] }
+        return readings[source.id]?.windows.map(\.kind) ?? [.week]
+    }
+
+    func mainKind(of source: UsageSource) -> UsageWindow.Kind { kinds(of: source).first ?? .week }
 
     var sideWidth: CGFloat { CGFloat((visible.count + 1) / 2) * NotchSpacing.usageRing }
 
@@ -118,7 +246,7 @@ final class UsageService: ObservableObject {
     private func load() {
         var next = readings
         for url in files() {
-            guard let data = try? Data(contentsOf: url), let reading = try? UsageReading.decode(data) else { continue }
+            guard let data = try? Data(contentsOf: url), let reading = try? ClaudeRateLimits.reading(from: data) else { continue }
             let id = url.deletingPathExtension().lastPathComponent
             next[id] = readings[id].map(reading.merged) ?? reading
         }
@@ -128,7 +256,7 @@ final class UsageService: ObservableObject {
 
     private func scheduleExpiry() {
         expiry?.invalidate()
-        let resets = readings.values.flatMap { [$0.fiveHour?.resetsAt, $0.week?.resetsAt] }.compactMap { $0 }
+        let resets = readings.values.flatMap(\.windows).map(\.resetsAt)
         guard let next = resets.filter({ $0 > Date() }).min() else { return }
         let timer = Timer(fire: next.addingTimeInterval(1), interval: 0, repeats: false) { [weak self] _ in
             self?.objectWillChange.send()

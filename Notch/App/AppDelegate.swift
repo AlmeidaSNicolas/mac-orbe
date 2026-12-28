@@ -78,8 +78,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             env.rhythm.simulate(energy: v.first ?? 0, bpm: v.count > 1 ? v[1] : 0)
         case "rhythm": return "listening=\(env.rhythm.listening) silent=\(env.rhythm.silent) e=\(env.rhythm.energy) bpm=\(env.rhythm.bpm) beats=\(env.rhythm.beat)"
         case "uso":
-            if let account = env.usage.accounts.first(where: { $0.id == arg }) { env.usage.setEnabled(account, !env.usage.visible.contains(account)) }
-            return env.usage.visible.map { a in "\(a.id)=\(env.usage.window(a, \.fiveHour)?.text ?? "-")/\(env.usage.window(a, \.week)?.text ?? "-")" }.joined(separator: " ")
+            let isOn = env.usage.visible.contains { $0.id == arg }
+            if let account = env.usage.accounts.first(where: { $0.id == arg }) { env.usage.setEnabled(account, !isOn) }
+            if let agent = UsageAgent(rawValue: arg) { env.usage.setEnabled(agent, !isOn) }
+            return env.usage.visible.map { source in
+                let windows = env.usage.kinds(of: source).map { "\($0.title) \(env.usage.window(source, $0)?.text ?? "-")" }.joined(separator: "/")
+                return source.id + "=" + windows + (env.usage.errors[source.id].map { " (\($0))" } ?? "")
+            }.joined(separator: " | ")
         case "cheer": OrbeState.shared.cheer()
         case "mouse":
             // Simula o cursor: dx,dy em pontos a partir do centro do topo do notch (dy para baixo).
