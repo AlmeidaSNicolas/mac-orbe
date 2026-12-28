@@ -8,6 +8,8 @@ enum NotchSpacing {
     static let gridColumns = 12
     /// Largura de cada lado do notch no estado compacto.
     static let compactSide: CGFloat = 50
+    /// Espaço de cada anel de uso no notch fechado.
+    static let usageRing: CGFloat = 34
     /// Folga em volta do painel aberto antes de considerar que o cursor saiu.
     static let closeTolerance: CGFloat = 14
 }

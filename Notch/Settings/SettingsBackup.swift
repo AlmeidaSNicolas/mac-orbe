@@ -56,6 +56,7 @@ enum SettingsBackup {
         }
         AppEnvironment.shared.applyDockPolicy()
         AppEnvironment.shared.updates.start()
+        AppEnvironment.shared.usage.sync()
         return applied
     }
 
@@ -66,6 +67,7 @@ enum SettingsBackup {
         layout.reset()
         AppEnvironment.shared.applyDockPolicy()
         AppEnvironment.shared.updates.start()
+        AppEnvironment.shared.usage.sync()
     }
 }
 

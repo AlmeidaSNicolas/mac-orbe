@@ -208,6 +208,8 @@ The statuses are `running`, `processing`, `waiting`, `done` and `error`. For a l
 
 To connect Claude Code with its official hooks, see [`Documentation/AGENTES.md`](Documentation/AGENTES.md).
 
+To keep an eye on your Claude Code plan limits in the notch, turn on your accounts in **Settings > Widgets > Agent usage ("Uso dos agentes")**.
+
 ## Privacy
 
 - No account, no server and no telemetry.
@@ -392,6 +394,8 @@ Para um comando demorado, coloque `Scripts/orbe` na frente:
 ```bash
 ./Scripts/orbe npm run build
 ```
+
+Para acompanhar no notch o limite do seu plano no Claude Code, ligue as contas em **Configurações > Widgets > Uso dos agentes**.
 
 Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`](Documentation/AGENTES.md). A arquitetura e as medições estão em [`Documentation/MANUTENCAO.md`](Documentation/MANUTENCAO.md).
 

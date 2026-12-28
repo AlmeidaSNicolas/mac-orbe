@@ -54,6 +54,19 @@ O script não envia o texto dos pedidos nem o conteúdo dos arquivos, só o nome
 
 Para desligar: apague o bloco `hooks` de `~/.claude/settings.json`, ou desligue em Configurações > Privacidade > Agentes de IA. Sessões do Claude Code já abertas só passam a avisar depois de reiniciadas.
 
+## Uso do plano no notch
+
+Em Configurações > Widgets > Uso dos agentes, marque as contas do Claude Code que devem aparecer. Cada pasta de configuração (`~/.claude`, `~/.claude-pessoal`…) é uma conta, com o próprio limite.
+
+- **Notch fechado:** um anel por conta, que enche conforme a janela de 5 horas. Fica amarelo a partir de 80% e vermelho a partir de 95%.
+- **Widget "Uso dos agentes":** as porcentagens de 5 horas e da semana, com a renovação. Tem os tamanhos pequeno e grande.
+
+O número vem do próprio Claude Code, pelo campo `rate_limits` que ele entrega à [status line](https://code.claude.com/docs/en/statusline) nos planos pagos. Ele só existe depois da primeira resposta da sessão e só atualiza enquanto você usa o Claude Code. Depois da renovação, o anel fica vazio até chegar um número novo.
+
+Ligar uma conta muda só o campo `statusLine` do `settings.json` dela. Se você já tinha uma status line, ela continua rodando, e uma cópia do arquivo fica em `settings.json.antes-do-orbe`. Desligar desfaz a mudança. O script guarda em `~/Library/Application Support/Notch/uso` só as porcentagens e os horários: nada de conversas, credenciais ou rede. Antes de apagar o Mac Orbe, desligue as contas.
+
+`Scripts/testar-uso.sh` confere a leitura e a edição do `settings.json` com arquivos temporários.
+
 ## Ícones
 
 Quando a origem do evento contém "Claude", "ChatGPT", "Codex", "Cursor", "Discord", "Spotify" ou "Xcode", o notch mostra o ícone do aplicativo instalado neste Mac (lido do sistema, nada embutido).

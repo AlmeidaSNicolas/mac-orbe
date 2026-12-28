@@ -20,6 +20,7 @@ final class AppEnvironment {
     let timer: TimerService
     let notes = NotesService()
     let agents: AgentService
+    let usage: UsageService
     let badges: DockBadgeService
     let audio: AudioActivityService
     let whatsapp = WhatsAppFavorites()
@@ -46,6 +47,7 @@ final class AppEnvironment {
         system = SystemService(settings: settings, activities: activities)
         timer = TimerService(settings: settings, activities: activities)
         agents = AgentService(settings: settings, activities: activities)
+        usage = UsageService(settings: settings)
         badges = DockBadgeService(settings: settings, activities: activities)
         audio = AudioActivityService(settings: settings, activities: activities, music: music)
         screenshots = ScreenshotService(activities: activities)
@@ -66,6 +68,8 @@ final class AppEnvironment {
         system.start()
         clipboard.start()
         agents.start()
+        usage.onVisible = { [weak self] in self?.manager.refreshBaseState() }
+        usage.start()
         badges.start()
         audio.start()
         updates.start()
@@ -183,6 +187,8 @@ final class AppEnvironment {
         notes.deleteAll()
         for name in ["layout", "layout2", "layout3", "layout4", "tray", "clipboard", "notes", "shortcuts", "shortcuts2", "whatsapp"] { JSONStore.remove(name) }
         settings.resetAll()
+        usage.sync()
+        usage.eraseReadings()
         updates.start()
         layout.reset()
     }

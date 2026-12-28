@@ -30,7 +30,7 @@ Pontos que explicam o comportamento:
 - **Cliques atravessam**: `ignoresMouseEvents` fica ligado sempre que o cursor está fora da forma visível, então a parte transparente nunca bloqueia os menus nem os aplicativos atrás.
 - **Foco**: `becomesKeyOnlyIfNeeded` faz o painel só pegar o teclado quando um campo de texto é clicado. Ao fechar, o teclado volta para o aplicativo anterior.
 - **Estados**: `NotchState` tem dez casos. Só o `NotchManager` troca de estado, sempre dentro de uma mola interrompível. Abrir passa por `expanding` (forma cresce, conteúdo entra depois) e fechar por `collapsing` (conteúdo some, forma encolhe).
-- **Atividades**: serviços publicam no `ActivityManager`. Atividades contínuas vão para as laterais por prioridade (temporizador, agentes, música). Avisos temporários viram um aviso discreto se o painel já estiver aberto, então nunca fecham a bandeja nem o editor.
+- **Atividades**: serviços publicam no `ActivityManager`. Atividades contínuas vão para as laterais por prioridade (temporizador, agentes, música). Os anéis de uso (`UsageService`) ficam sempre visíveis nas pontas e não disputam essa prioridade. Avisos temporários viram um aviso discreto se o painel já estiver aberto, então nunca fecham a bandeja nem o editor.
 - **Persistência**: JSON simples em vez de SwiftData, porque os dados são poucas listas pequenas.
 
 ## Criar um widget novo
@@ -47,7 +47,7 @@ Todas as durações estão em `Motion/MotionTokens.swift` e todas as molas em `M
 
 ## Testar sem o mouse
 
-A compilação Debug aceita comandos em `http://127.0.0.1:47821/debug/<comando>` (`open`, `close`, `page=1`, `edit=1`, `timer=25`, `snapshot=/caminho.png`, `stats`, `screens` para conferir a escolha de tela com três monitores de exemplo, `fakescreens=1` e `fakemirror=1` para ver a página Telas e o notch repetido sem outro monitor). Eles não existem na versão Release.
+A compilação Debug aceita comandos em `http://127.0.0.1:47821/debug/<comando>` (`open`, `close`, `page=1`, `edit=1`, `timer=25`, `snapshot=/caminho.png`, `stats`, `uso`, `screens` para conferir a escolha de tela com três monitores de exemplo, `fakescreens=1` e `fakemirror=1` para ver a página Telas e o notch repetido sem outro monitor). Eles não existem na versão Release.
 
 ## Medições (23/12/2026, neste Mac, com `ps` e `top`)
 

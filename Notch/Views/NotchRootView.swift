@@ -9,6 +9,7 @@ struct NotchRootView: View {
     @ObservedObject private var activities = AppEnvironment.shared.activities
     @ObservedObject private var music = AppEnvironment.shared.music
     @ObservedObject private var calendar = AppEnvironment.shared.calendar
+    @ObservedObject private var usage = AppEnvironment.shared.usage
     /// Forma realmente desenhada. Largura e altura têm molas próprias (ver `retarget`).
     @State private var drawn: ShapeTarget?
 
@@ -164,16 +165,18 @@ struct CompactNotchView: View {
         let side = NotchSpacing.compactSide
         let height = notchHeight ?? manager.metrics.notchHeight
         HStack(spacing: 0) {
+            UsageCompactSide(leading: true, height: height)
             if let a = activities.primary {
-                a.leading.frame(width: side - 8, height: height - 8)
-                Spacer(minLength: closedWidth ?? manager.closedSize.width)
-                a.trailing.frame(width: side - 8, height: height - 8)
+                a.leading.frame(width: side - 8, height: height - 8).padding(.leading, 6).id(a.id)
             }
+            Spacer(minLength: closedWidth ?? manager.closedSize.width)
+            if let a = activities.primary {
+                a.trailing.frame(width: side - 8, height: height - 8).padding(.trailing, 6).id(a.id)
+            }
+            UsageCompactSide(leading: false, height: height)
         }
-        .padding(.horizontal, 6)
         .frame(height: height)
         .allowsHitTesting(false)
-        .id(activities.primary?.id ?? "none")
     }
 }
 
@@ -281,6 +284,7 @@ struct MirrorNotchView: View {
     let metrics: NotchMetrics
     @ObservedObject private var settings = AppEnvironment.shared.settings
     @ObservedObject private var activities = AppEnvironment.shared.activities
+    @ObservedObject private var usage = AppEnvironment.shared.usage
 
     static let canvas = CGSize(width: 760, height: 180)
 
@@ -290,7 +294,7 @@ struct MirrorNotchView: View {
         let compact = manager.baseState == .compact
         let size: CGSize = alert != nil
             ? CGSize(width: max(closed.width + 190, 380), height: closed.height + 62)
-            : CGSize(width: closed.width + (compact ? NotchSpacing.compactSide * 2 : 0), height: closed.height)
+            : CGSize(width: closed.width + (compact ? manager.sideWidth * 2 : 0), height: closed.height)
         let radii: (top: CGFloat, bottom: CGFloat) = alert != nil
             ? (10, min(CGFloat(settings.cornerRadius), 20)) : (6, compact ? 11 : 10)
         let m = manager.motion
