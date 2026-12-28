@@ -106,6 +106,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let windows = env.usage.kinds(of: source).map { "\($0.title) \(env.usage.window(source, $0)?.text ?? "-")" }.joined(separator: "/")
                 return source.id + "=" + windows + (env.usage.errors[source.id].map { " (\($0))" } ?? "")
             }.joined(separator: " | ")
+        case "visual": env.settings.orbeLookRaw = arg
+        case "foco": OrbeState.shared.focus = OrbeMode(rawValue: arg) ?? .none
         case "cheer": OrbeState.shared.cheer()
         case "mouse":
             // Simula o cursor: dx,dy em pontos a partir do centro do topo do notch (dy para baixo).

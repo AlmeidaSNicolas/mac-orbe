@@ -54,7 +54,8 @@ struct OrbeTreadmill: View {
                         x += gap
                     }
                 }
-                OrbeFigure(width: 42, mood: load >= 0.85 ? .hot : (load >= 0.5 ? .busy : .idle), look: CGPoint(x: 1, y: 0.1), stride: stride)
+                let mood: OrbeMood = load >= 0.85 ? .hot : (load >= 0.5 ? .busy : .idle)
+                OrbeFigure(width: 42, mood: mood, look: CGPoint(x: 1, y: 0.1), stride: stride, style: .chosen(mood))
                     .rotationEffect(.degrees(2 + load * 9), anchor: .bottom)
                     .offset(y: -8 - abs(stride) * (1.5 + load * 3.5))
             }
@@ -139,7 +140,7 @@ struct NetworkFlow: View {
             // 0 no Orbe, 1 no globo, ida e volta.
             let t = 0.5 - 0.5 * cos(pb * .pi)
             HStack(spacing: 6) {
-                OrbeFigure(width: 32, mood: .idle, look: pinging ? CGPoint(x: 0.4 + t * 0.6, y: -0.6 * sin(t * .pi)) : CGPoint(x: 0.8, y: 0))
+                OrbeFigure(width: 32, mood: .idle, look: pinging ? CGPoint(x: 0.4 + t * 0.6, y: -0.6 * sin(t * .pi)) : CGPoint(x: 0.8, y: 0), style: .chosen())
                     .offset(y: pinging ? -3 * max(0, 1 - t * 6) : 0)
                 Canvas { ctx, size in
                     lane(ctx, size, bend: -9, color: NotchColors.orange, strength: pinging ? 0 : u, phase: pu, reversed: false)

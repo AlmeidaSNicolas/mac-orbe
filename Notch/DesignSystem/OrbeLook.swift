@@ -66,6 +66,12 @@ enum OrbePalette {
 
 /// Tudo o que muda no desenho do Orbe conforme o visual e o modo.
 struct OrbeStyle {
+    /// O visual escolhido, sem o modo do momento: para as cenas em que o Orbe está fazendo alguma coisa.
+    static func chosen(_ mood: OrbeMood = .idle) -> OrbeStyle {
+        let settings = AppEnvironment.shared.settings
+        return OrbeStyle(look: settings.orbeLook, colorHex: settings.orbeColor, mode: .none, mood: mood)
+    }
+
     var color: Color
     var eyes: OrbeEyes?
     var accessory: OrbeAccessory
