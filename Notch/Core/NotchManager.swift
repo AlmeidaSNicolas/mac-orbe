@@ -217,7 +217,6 @@ final class NotchManager: ObservableObject {
         (sideWidth > 0 && !settings.discreetMode) ? .compact : .collapsed
     }
 
-    /// Largura de cada lado do notch compacto: os anéis de uso nas pontas e a atividade perto da câmera.
     var sideWidth: CGFloat {
         (WidgetMetrics.env?.usage.sideWidth ?? 0) + (activities.primary != nil ? NotchSpacing.compactSide : 0)
     }

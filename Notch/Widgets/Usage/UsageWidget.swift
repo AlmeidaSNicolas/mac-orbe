@@ -1,20 +1,16 @@
 import SwiftUI
 
 extension UsageWindow {
-    var text: String { "\(Int(used.rounded()))%" }
+    var text: String { "\(Int(usedPercentage.rounded()))%" }
 
-    /// Branco no dia a dia. A cor só aparece perto do limite, para significar alguma coisa.
-    var tint: Color { used >= 95 ? NotchColors.red : used >= 80 ? NotchColors.yellow : .white }
+    var tint: Color { usedPercentage >= 95 ? NotchColors.red : usedPercentage >= 80 ? NotchColors.yellow : .white }
 
     var resetText: String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_BR")
+        let locale = Locale(identifier: "pt_BR")
         if resetsAt.timeIntervalSinceNow < 86_400 {
-            f.dateFormat = "HH:mm"
-            return "Renova às \(f.string(from: resetsAt))"
+            return "Renova às \(resetsAt.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(locale)))"
         }
-        f.dateFormat = "EEEE"
-        let day = f.string(from: resetsAt).replacingOccurrences(of: "-feira", with: "")
+        let day = resetsAt.formatted(.dateTime.weekday(.wide).locale(locale)).replacingOccurrences(of: "-feira", with: "")
         return "Renova \(["sábado", "domingo"].contains(day) ? "no" : "na") \(day)"
     }
 }
@@ -22,14 +18,13 @@ extension UsageWindow {
 private struct ClaudeLogo: View {
     private static let image: NSImage = {
         guard let url = Bundle.main.url(forResource: "logo-claude", withExtension: "svg"), let image = NSImage(contentsOf: url) else { return NSImage() }
-        // O SwiftUI rasteriza o SVG no tamanho da imagem: grande assim, sobra resolução em qualquer tela.
+        // O SwiftUI rasteriza o SVG no tamanho da imagem; pequena, ela sairia borrada.
         image.size = NSSize(width: 128, height: 128)
         return image
     }()
     var body: some View { Image(nsImage: Self.image).resizable().interpolation(.high).aspectRatio(contentMode: .fit) }
 }
 
-/// Logo dentro do anel da janela de 5 horas.
 struct UsageRing: View {
     let account: UsageAccount
     let diameter: CGFloat
@@ -38,7 +33,7 @@ struct UsageRing: View {
 
     var body: some View {
         let w = usage.window(account, \.fiveHour)
-        RingGauge(progress: (w?.used ?? 0) / 100, tint: w?.tint ?? .clear, lineWidth: lineWidth)
+        RingGauge(progress: (w?.usedPercentage ?? 0) / 100, tint: w?.tint ?? .clear, lineWidth: lineWidth)
             .padding(lineWidth / 2)
             .overlay { ClaudeLogo().frame(width: diameter * 0.52, height: diameter * 0.52) }
             .frame(width: diameter, height: diameter)
@@ -48,7 +43,6 @@ struct UsageRing: View {
     }
 }
 
-/// Anéis de um dos lados do notch fechado. As contas se alternam entre os lados para ele continuar centrado na câmera.
 struct UsageCompactSide: View {
     let leading: Bool
     let height: CGFloat
@@ -147,7 +141,7 @@ private struct UsageBar: View {
                 Text(window?.text ?? "–").monospacedDigit().foregroundStyle(window?.tint ?? NotchColors.textSecondary)
             }
             .font(NotchFont.label())
-            BarGauge(progress: (window?.used ?? 0) / 100, tint: window?.tint ?? .clear)
+            BarGauge(progress: (window?.usedPercentage ?? 0) / 100, tint: window?.tint ?? .clear)
             Text(window?.resetText ?? "Atualiza ao usar o Claude").font(NotchFont.micro()).foregroundStyle(NotchColors.textSecondary).lineLimit(1)
         }
         .accessibilityElement(children: .combine)

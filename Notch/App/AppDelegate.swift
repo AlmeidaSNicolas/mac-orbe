@@ -78,7 +78,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             env.rhythm.simulate(energy: v.first ?? 0, bpm: v.count > 1 ? v[1] : 0)
         case "rhythm": return "listening=\(env.rhythm.listening) silent=\(env.rhythm.silent) e=\(env.rhythm.energy) bpm=\(env.rhythm.bpm) beats=\(env.rhythm.beat)"
         case "uso":
-            // Uso lido de cada conta visível: 5 horas / semana.
             return env.usage.visible.map { a in "\(a.id)=\(env.usage.window(a, \.fiveHour)?.text ?? "-")/\(env.usage.window(a, \.week)?.text ?? "-")" }.joined(separator: " ")
         case "cheer": OrbeState.shared.cheer()
         case "mouse":

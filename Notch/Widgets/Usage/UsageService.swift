@@ -1,38 +1,32 @@
 import SwiftUI
 
-/// Uma conta do Claude Code neste Mac. Cada pasta de configuração (~/.claude, ~/.claude-pessoal…) tem o próprio limite.
+/// Cada pasta de configuração do Claude Code (~/.claude, ~/.claude-pessoal…) tem o próprio limite.
 struct UsageAccount: Identifiable, Equatable {
     let folder: URL
 
-    /// Nome da pasta sem o ponto: "claude", "claude-pessoal".
     var id: String { String(folder.lastPathComponent.dropFirst()) }
     var name: String { "Claude Code" }
-    /// Diferencia contas com a mesma logo.
     var label: String { id == "claude" ? "padrão" : String(id.dropFirst("claude-".count)) }
     var settingsFile: URL { folder.appendingPathComponent("settings.json").resolvingSymlinksInPath() }
 }
 
-/// Uso do plano informado pelo próprio Claude Code à status line. Não lê credenciais nem conversas e não usa a rede.
 final class UsageService: ObservableObject {
-    /// Contas encontradas neste Mac.
     @Published private(set) var accounts: [UsageAccount] = []
-    /// Contas que a pessoa escolheu mostrar.
     @Published private(set) var visible: [UsageAccount] = []
     @Published private(set) var readings: [String: UsageReading] = [:]
     @Published private(set) var errors: [String: String] = [:]
-    /// Avisa o notch fechado de que a largura mudou.
     var onVisible: (() -> Void)?
 
     private let settings: AppSettings
     private let folder = AppPaths.folder("uso")
     private var watcher: DispatchSourceFileSystemObject?
     private var expiry: Timer?
-    private var script: String { folder.appendingPathComponent("claude-statusline.sh").path }
+    private var scriptURL: URL { folder.appendingPathComponent("claude-statusline.sh") }
 
     init(settings: AppSettings) { self.settings = settings }
 
     func start() {
-        // Lê antes de mostrar: os anéis já nascem com o valor certo.
+        // Antes do sync: anel criado vazio pode travar em zero durante o ensaio do painel.
         load()
         sync()
         let fd = open(folder.path, O_EVTONLY)
@@ -50,13 +44,12 @@ final class UsageService: ObservableObject {
         sync()
     }
 
-    /// Deixa o settings.json de cada conta de acordo com as escolhas: liga as marcadas e desfaz as desmarcadas.
     func sync() {
         accounts = Self.discover()
         errors = [:]
         let chosen = Set(settings.usageAccounts)
         for account in accounts {
-            do { try apply(account, on: chosen.contains(account.id)) } catch { errors[account.id] = error.localizedDescription }
+            do { try apply(account, on: chosen.contains(account.id)) } catch { errors[account.id] = Self.message(for: error) }
         }
         visible = accounts.filter { chosen.contains($0.id) }
         onVisible?()
@@ -67,13 +60,16 @@ final class UsageService: ObservableObject {
         readings = [:]
     }
 
-    /// Janela ainda válida. Depois da renovação o número antigo não vale mais, então volta vazio até chegar um novo.
+    /// Vazia depois da renovação, porque o número antigo deixa de valer.
     func window(_ account: UsageAccount, _ key: KeyPath<UsageReading, UsageWindow?>) -> UsageWindow? {
         readings[account.id]?[keyPath: key].flatMap { $0.resetsAt > Date() ? $0 : nil }
     }
 
-    /// Largura que os anéis ocupam em cada lado da câmera.
     var sideWidth: CGFloat { CGFloat((visible.count + 1) / 2) * NotchSpacing.usageRing }
+
+    private static func message(for error: Error) -> String {
+        error is JSONFieldEditor.Failure ? "O settings.json desta conta não pôde ser lido. Confira o arquivo e tente de novo." : error.localizedDescription
+    }
 
     private static func discover() -> [UsageAccount] {
         let home = URL(fileURLWithPath: NSHomeDirectory())
@@ -85,25 +81,31 @@ final class UsageService: ObservableObject {
     }
 
     private func apply(_ account: UsageAccount, on: Bool) throws {
-        let fm = FileManager.default, file = account.settingsFile
-        let exists = fm.fileExists(atPath: file.path)
-        let old = exists ? try Data(contentsOf: file) : Data("{}\n".utf8)
-        if on {
-            try Data(ClaudeStatusLine.script.utf8).write(to: URL(fileURLWithPath: script), options: .atomic)
-            try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script)
-        }
-        guard ClaudeStatusLine.isConnected(old, script: script) != on else { return }
-        let new = on ? try ClaudeStatusLine.connect(old, script: script, id: account.id)
-                     : try ClaudeStatusLine.disconnect(old, script: script, id: account.id)
-        guard new != old else { return }
-        let mode = exists ? try fm.attributesOfItem(atPath: file.path)[.posixPermissions] : nil
+        let statusLine = ClaudeStatusLine(scriptPath: scriptURL.path, accountID: account.id)
+        let file = account.settingsFile
+        let exists = FileManager.default.fileExists(atPath: file.path)
+        let current = exists ? try Data(contentsOf: file) : Data("{}\n".utf8)
+
+        if on { try installScript() }
+        let updated = on ? try statusLine.connect(to: current) : try statusLine.disconnect(from: current)
+        guard updated != current else { return }
+
+        let permissions = exists ? try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] : nil
         if on, exists {
-            let backup = account.folder.appendingPathComponent("settings.json.antes-do-orbe")
-            try old.write(to: backup, options: .atomic)
-            if let mode { try fm.setAttributes([.posixPermissions: mode], ofItemAtPath: backup.path) }
+            try write(current, to: account.folder.appendingPathComponent("settings.json.antes-do-orbe"), permissions: permissions)
         }
-        try new.write(to: file, options: .atomic)
-        if let mode { try fm.setAttributes([.posixPermissions: mode], ofItemAtPath: file.path) }
+        try write(updated, to: file, permissions: permissions)
+    }
+
+    /// O script fica fora do app para a status line continuar funcionando se o Mac Orbe mudar de pasta.
+    private func installScript() throws {
+        guard let source = Bundle.main.url(forResource: "claude-statusline", withExtension: "sh") else { throw CocoaError(.fileNoSuchFile) }
+        try write(Data(contentsOf: source), to: scriptURL, permissions: 0o755)
+    }
+
+    private func write(_ data: Data, to url: URL, permissions: Any?) throws {
+        try data.write(to: url, options: .atomic)
+        if let permissions { try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: url.path) }
     }
 
     private func files() -> [URL] {
@@ -114,16 +116,14 @@ final class UsageService: ObservableObject {
     private func load() {
         var next = readings
         for url in files() {
-            guard let data = try? Data(contentsOf: url), var reading = UsageReading(data) else { continue }
+            guard let data = try? Data(contentsOf: url), let reading = try? UsageReading.decode(data) else { continue }
             let id = url.deletingPathExtension().lastPathComponent
-            if let old = readings[id] { reading.merge(over: old) }
-            next[id] = reading
+            next[id] = readings[id].map(reading.merged) ?? reading
         }
         if next != readings { readings = next }
         scheduleExpiry()
     }
 
-    /// Redesenha quando a próxima janela renovar, sem ficar consultando o relógio.
     private func scheduleExpiry() {
         expiry?.invalidate()
         let resets = readings.values.flatMap { [$0.fiveHour?.resetsAt, $0.week?.resetsAt] }.compactMap { $0 }
