@@ -141,6 +141,8 @@ final class AppSettings: ObservableObject {
     @Stored("usageAccounts") var usageAccounts: [String] = []
     /// Outros agentes cujo uso aparece no notch. Vazio = nenhum comando deles é executado.
     @Stored("usageAgents") var usageAgents: [String] = []
+    /// Escreve a porcentagem ao lado do anel, no notch fechado.
+    @Stored("usagePercent") var usagePercent = true
     @Stored("pauseMusicOnCalls") var pauseMusicOnCalls = false
     @Stored("pauseMusicOnVideo") var pauseMusicOnVideo = false
     @Stored("resumeMusicAfter") var resumeMusicAfter = true
@@ -160,6 +162,10 @@ final class AppSettings: ObservableObject {
     /// "ask" pergunta na primeira vez; "inline" responde no notch pelo Codex; "app" copia e abre o ChatGPT.
     @Stored("chatMode") var chatMode = "ask"
     @Stored("orbeMoods") var orbeMoods = true
+    @Stored("orbeLook") var orbeLookRaw = OrbeLook.original.rawValue
+    /// Cor escolhida para o Orbe (0xRRGGBB). Zero = a cor do visual.
+    @Stored("orbeColor") var orbeColor = 0
+    @Stored("orbeInNotch") var orbeInNotch = true
     /// O Orbe ouve o som do player para dançar no ritmo. Pede a permissão de áudio do sistema.
     @Stored("danceToMusic") var danceToMusic = false
     @Stored("headphoneAlerts") var headphoneAlerts = true
@@ -182,6 +188,11 @@ final class AppSettings: ObservableObject {
     var fullscreenBehavior: FullscreenBehavior {
         get { FullscreenBehavior(rawValue: fullscreenBehaviorRaw) ?? .noHover }
         set { fullscreenBehaviorRaw = newValue.rawValue }
+    }
+
+    var orbeLook: OrbeLook {
+        get { OrbeLook(rawValue: orbeLookRaw) ?? .original }
+        set { orbeLookRaw = newValue.rawValue }
     }
 
     var gaugeStyle: GaugeStyle {

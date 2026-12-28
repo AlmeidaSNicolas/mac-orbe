@@ -226,7 +226,13 @@ final class NotchManager: ObservableObject {
     }
 
     var sideWidth: CGFloat {
-        (WidgetMetrics.env?.usage.sideWidth ?? 0) + (activities.primary != nil ? NotchSpacing.compactSide : 0)
+        (WidgetMetrics.env?.usage.sideWidth ?? 0) + orbeSlot + (activities.primary != nil ? NotchSpacing.compactSide : 0)
+    }
+
+    /// Largura a mais em cada lado para o Orbe do notch fechado. Com um número ímpar de anéis, ele usa a vaga que sobra.
+    var orbeSlot: CGFloat {
+        guard settings.orbeInNotch else { return 0 }
+        return (WidgetMetrics.env?.usage.visible.count ?? 0) % 2 == 1 ? 0 : NotchSpacing.usageRing
     }
 
     var expandedSize: CGSize {
@@ -701,7 +707,7 @@ final class NotchManager: ObservableObject {
     func handleTap() {
         guard settings.openOnClick else { return }
         if state.isClosedFamily || state == .temporaryActivity {
-            if let kind = activities.primary?.kind ?? (baseState == .compact ? .usage : nil), state != .temporaryActivity, baseState == .compact {
+            if let kind = activities.primary?.kind ?? (baseState == .compact && (WidgetMetrics.env?.usage.sideWidth ?? 0) > 0 ? .usage : nil), state != .temporaryActivity, baseState == .compact {
                 open(showing: kind, pin: settings.pinOnClick)
             } else {
                 open(pin: settings.pinOnClick)

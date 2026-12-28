@@ -3,7 +3,7 @@ import AppKit
 import EventKit
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, screens, layout, appearance, interactions, animations, widgets, hotkeys, privacy, performance, about
+    case general, screens, layout, appearance, orbe, interactions, animations, widgets, hotkeys, privacy, performance, about
     var id: String { rawValue }
 
     var title: String {
@@ -12,6 +12,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .screens: return "Telas"
         case .layout: return "Painel"
         case .appearance: return "Aparência"
+        case .orbe: return "Orbe"
         case .interactions: return "Interações"
         case .animations: return "Animações"
         case .widgets: return "Widgets"
@@ -28,6 +29,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .screens: return "display.2"
         case .layout: return "rectangle.3.group"
         case .appearance: return "paintbrush"
+        case .orbe: return "face.smiling"
         case .interactions: return "cursorarrow.motionlines"
         case .animations: return "wand.and.stars"
         case .widgets: return "square.grid.2x2"
@@ -88,6 +90,7 @@ struct SettingsView: View {
                         case .screens: ScreensSection()
                         case .layout: EmptyView()
                         case .appearance: AppearanceSection()
+                        case .orbe: OrbeSection()
                         case .interactions: InteractionsSection()
                         case .animations: AnimationsSection()
                         case .widgets: WidgetsSection()
@@ -310,6 +313,70 @@ private struct AppearanceSection: View {
     }
 }
 
+private struct OrbeSection: View {
+    @ObservedObject private var settings = AppEnvironment.shared.settings
+    @State private var preview = OrbeMode.none
+
+    var body: some View {
+        Section("Visual") {
+            Picker("Prévia", selection: $preview) {
+                ForEach(OrbeMode.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            HStack(spacing: 12) {
+                ForEach(OrbeLook.allCases) { card($0) }
+            }
+            LabeledContent("Cor do visual escolhido") {
+                HStack(spacing: 8) {
+                    Button("Original") { settings.orbeColor = 0 }.disabled(settings.orbeColor == 0)
+                    ForEach(OrbePalette.choices, id: \.hex) { choice in
+                        Button {
+                            settings.orbeColor = choice.hex
+                        } label: {
+                            Circle().fill(Color(hex: UInt32(choice.hex))).frame(width: 18, height: 18)
+                                .overlay(Circle().strokeBorder(Color.primary, lineWidth: settings.orbeColor == choice.hex ? 2 : 0).padding(-3))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(choice.name)
+                    }
+                }
+            }
+            Toggle("Mostrar o Orbe no notch fechado", isOn: Binding(
+                get: { settings.orbeInNotch },
+                set: {
+                    settings.orbeInNotch = $0
+                    AppEnvironment.shared.manager.refreshBaseState()
+                    AppEnvironment.shared.manager.objectWillChange.send()
+                }))
+        }
+        Section("Modos") {
+            Text("Depois de 2 minutos sem mexer no Mac, o Orbe tira uma soneca.")
+            Text("Para ele mudar com o foco: Ajustes do Sistema > Foco > escolha o foco > Filtros de foco > Adicionar > Mac Orbe, e escolha o modo.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func card(_ look: OrbeLook) -> some View {
+        let chosen = settings.orbeLook == look
+        return Button {
+            settings.orbeLook = look
+            settings.orbeColor = 0
+        } label: {
+            VStack(spacing: 8) {
+                OrbeFigure(width: 54, style: OrbeStyle(look: look, colorHex: chosen ? settings.orbeColor : 0, mode: preview, mood: .idle))
+                    .frame(height: 64, alignment: .bottom)
+                Text(look.title).foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(chosen ? settings.accent : Color.clear, lineWidth: 2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+}
+
 private struct InteractionsSection: View {
     @ObservedObject private var settings = AppEnvironment.shared.settings
     var body: some View {
@@ -455,6 +522,7 @@ private struct WidgetsSection: View {
                     Text(usage.errors[account.id] ?? "~/\(account.folder.lastPathComponent)")
                 }
             }
+            Toggle("Mostrar a porcentagem ao lado do anel", isOn: bind(\.usagePercent))
             if usage.accounts.isEmpty { Text("Não encontrei o Claude Code neste Mac.").foregroundStyle(.secondary) }
             ForEach(UsageAgent.allCases) { agent in
                 let isMissing = usage.missingAgents.contains(agent)

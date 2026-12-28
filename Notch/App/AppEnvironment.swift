@@ -76,6 +76,8 @@ final class AppEnvironment {
         agents.start()
         usage.onVisible = { [weak self] in self?.manager.refreshBaseState() }
         usage.start()
+        OrbeState.shared.start()
+        manager.refreshBaseState()
         panelOpening = manager.$state.removeDuplicates().filter { $0 == .expanding }
             .sink { [weak self] _ in self?.usage.refreshAgents(olderThan: 2 * 60) }
         badges.start()
