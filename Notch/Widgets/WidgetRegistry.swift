@@ -23,6 +23,7 @@ enum WidgetRegistry {
         case .whatsapp: WhatsAppCard(size: instance.size)
         case .discord: DiscordCard(size: instance.size)
         case .prompter: PrompterWidget(size: instance.size)
+        case .octo: OctoWidget(size: instance.size)
         }
     }
 }
