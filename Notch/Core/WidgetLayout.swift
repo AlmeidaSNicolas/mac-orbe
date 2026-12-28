@@ -2,7 +2,7 @@ import SwiftUI
 
 enum WidgetKind: String, Codable, CaseIterable, Identifiable {
     case music, calendar, fileTray, clipboard, mirror, shortcuts, system, timer, notes, agents, usage
-    case claude, chatgpt, whatsapp, discord, prompter
+    case claude, chatgpt, whatsapp, discord, prompter, octo
     var id: String { rawValue }
 
     var title: String {
@@ -23,6 +23,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         case .whatsapp: return "WhatsApp"
         case .discord: return "Discord"
         case .prompter: return "Pauta de reunião"
+        case .octo: return "Octo"
         }
     }
 
@@ -44,6 +45,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         case .whatsapp: return "phone.bubble"
         case .discord: return "headphones"
         case .prompter: return "text.bubble"
+        case .octo: return "square.stack.3d.up"
         }
     }
 
@@ -59,7 +61,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         case .system: return [.compact, .small, .medium, .large]
         case .timer: return [.compact, .small, .medium]
         case .notes: return [.medium, .large, .wide, .full]
-        case .agents: return [.small, .medium, .large]
+        case .agents, .octo: return [.small, .medium, .large]
         case .usage: return [.small, .large]
         case .claude, .chatgpt, .whatsapp, .discord: return [.small, .medium, .large]
         }
