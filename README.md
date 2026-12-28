@@ -50,13 +50,21 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
+**New in 0.8.1**
+
+- **Three new Orbe looks:** Backend, DevOps and QA, in **Settings > Orbe**.
+- **Orbe follows your Focus:** Do Not Disturb, Work and Personal change him on their own. It needs Full Disk Access. You can also pick the mode by hand in **Settings > Orbe**, or with the links `macorbe://modo/trabalho`, `naoperturbe`, `pessoal` and `auto` (handy in the Shortcuts app).
+- **Claude limit for the whole account:** the number now includes what you use on the website and app, not only in the terminal.
+
+Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+
 **New in 0.8.0**
 
 - **Sound, Performance and Network, one click away:** three buttons at the top of the open notch.
   - **Sound:** a volume for each app, plus the output device and the microphone. The first time you change an app's volume, macOS asks for permission to use system audio.
   - **Performance:** what is using the CPU and the memory, grouped by app.
   - **Network:** who is using the internet right now, with ping and speed tests that only run when you click.
-- **Orbe looks:** in **Settings > Orbe** pick Original, DJ, Dev, Backend, DevOps or QA and a color. He shows up in the closed notch, naps after 2 idle minutes and can follow your Mac Focus (needs Full Disk Access). Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+- **Orbe looks:** in **Settings > Orbe** pick Original, DJ or Dev and a color. He shows up in the closed notch and naps after 2 idle minutes. Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 - **Usage percentage next to the ring:** the closed notch now shows the number (turn it off in **Settings > Widgets**). When the reading is old, ring and number turn grey and the widget says how long ago it was updated. Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 
 **New in 0.7.0**
@@ -257,6 +265,7 @@ To keep an eye on your Claude Code, Codex, Antigravity and Grok plan limits in t
 - Each ChatGPT question in the notch is independent, and it does not appear in your ChatGPT history.
 - Pull request alerts work only with public repositories.
 - The Discord buttons send keyboard shortcuts and need the Accessibility permission. The real mute state is not shown.
+- Following the Focus only covers Do Not Disturb, Work and Personal, not focuses you create. It reads a file macOS does not document, so a system update can break it, and after updating the app you may need to grant Full Disk Access again.
 - The downloadable version is not notarized by Apple.
 
 ## Contributing
@@ -303,13 +312,21 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
 
+**Novidades da 0.8.1**
+
+- **Três visuais novos do Orbe:** Backend, DevOps e QA, em **Configurações > Orbe**.
+- **O Orbe acompanha o seu foco:** Não perturbe, Trabalho e Pessoal mudam o jeito dele sozinhos. Precisa de Acesso Total ao Disco. Também dá para escolher o modo à mão em **Configurações > Orbe**, ou com os links `macorbe://modo/trabalho`, `naoperturbe`, `pessoal` e `auto` (úteis no app Atalhos).
+- **Limite do Claude da conta inteira:** o número agora conta também o uso pelo site e pelo app, não só pelo terminal.
+
+Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+
 **Novidades da 0.8.0**
 
 - **Som, Desempenho e Rede a um clique:** três botões no topo do notch aberto.
   - **Som:** um volume para cada aplicativo, além da saída e do microfone. Na primeira vez que você muda o volume de um aplicativo, o macOS pede permissão para usar o áudio do sistema.
   - **Desempenho:** o que está usando o processador e a memória, agrupado por aplicativo.
   - **Rede:** quem está usando a internet agora, com testes de ping e de velocidade que só rodam quando você clica.
-- **Visuais do Orbe:** em **Configurações > Orbe** escolha entre Original, DJ, Dev, Backend, DevOps e QA e a cor. Ele aparece no notch fechado, tira uma soneca depois de 2 minutos sem uso e pode mudar com o foco do Mac (precisa de Acesso Total ao Disco). Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+- **Visuais do Orbe:** em **Configurações > Orbe** escolha entre Original, DJ e Dev e a cor. Ele aparece no notch fechado e tira uma soneca depois de 2 minutos sem uso. Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 - **Porcentagem ao lado do anel:** o notch fechado agora mostra o número (dá para desligar em **Configurações > Widgets**). Quando a leitura está velha, o anel e o número ficam cinza e o widget diz há quanto tempo foi atualizado. Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 
 **Novidades da 0.7.0**
@@ -469,6 +486,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 - Cada pergunta ao ChatGPT no notch é independente da anterior e não aparece no histórico do ChatGPT.
 - O aviso de pull request funciona só com repositórios públicos.
 - Os botões do Discord enviam atalhos de teclado e pedem a permissão de Acessibilidade. O estado real do microfone não aparece.
+- Acompanhar o foco vale só para Não perturbe, Trabalho e Pessoal, não para focos que você criar. Ele lê um arquivo que o macOS não documenta, então uma atualização do sistema pode quebrar isso, e depois de atualizar o app talvez seja preciso liberar o Acesso Total ao Disco de novo.
 - A versão para baixar não é autenticada pela Apple.
 
 ## Contribua
