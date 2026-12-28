@@ -27,8 +27,11 @@ struct OrbeFigure: View {
     var blinking = false
     /// Quanto ele está sendo esticado para baixo (0 a 1).
     var stretch: CGFloat = 0
+    /// Visual e modo. Sem isso, é o Orbe amarelo de sempre.
+    var style: OrbeStyle? = nil
 
     var body: some View {
+        let color = style?.color ?? self.color
         let u = width / 100
         let height = (82 + 34 * stretch) * u
         VStack(spacing: -4 * u) {
@@ -38,8 +41,13 @@ struct OrbeFigure: View {
                     .offset(x: look.x * 5 * u, y: 20 * u + look.y * 4 * u)
             }
             .frame(width: width * (1 - 0.1 * stretch), height: height)
+            .overlay(alignment: .top) {
+                if let style { OrbeExtrasLayer(style: style, u: u) }
+            }
             .overlay(alignment: .topTrailing) {
-                if mood == .sleepy {
+                if style?.sign ?? .none != .none {
+                    EmptyView()
+                } else if mood == .sleepy {
                     Text("z").font(.system(size: 34 * u, weight: .heavy, design: .rounded)).foregroundStyle(Color.white.opacity(0.85))
                         .offset(x: 26 * u, y: -14 * u)
                 } else if mood == .hot {
@@ -57,8 +65,17 @@ struct OrbeFigure: View {
 
     @ViewBuilder private func eye(_ u: CGFloat) -> some View {
         let s = 36 * u
+        let forced = style?.eyes
         ZStack {
-            if mood == .happy && !blinking {
+            if forced == .shut {
+                Path { p in
+                    p.addArc(center: CGPoint(x: s / 2, y: s * 0.3), radius: s * 0.36, startAngle: .degrees(30), endAngle: .degrees(150), clockwise: false)
+                }
+                .stroke(Color.black, style: StrokeStyle(lineWidth: s * 0.18, lineCap: .round))
+            } else if forced == .wired {
+                Circle().fill(.white)
+                Circle().fill(.black).frame(width: s * 0.28, height: s * 0.28)
+            } else if (forced == .happy || mood == .happy) && !blinking {
                 Path { p in
                     p.addArc(center: CGPoint(x: s / 2, y: s * 0.68), radius: s * 0.36, startAngle: .degrees(200), endAngle: .degrees(340), clockwise: false)
                 }
@@ -70,7 +87,7 @@ struct OrbeFigure: View {
             }
         }
         .frame(width: s, height: s)
-        .scaleEffect(x: 1, y: blinking ? 0.1 : (mood == .busy ? 0.62 : (mood == .sleepy ? 0.36 : 1)))
+        .scaleEffect(x: 1, y: forced == .shut ? 1 : (blinking ? 0.1 : (forced == .heavy ? 0.45 : (forced != nil ? 1 : (mood == .busy ? 0.62 : (mood == .sleepy ? 0.36 : 1))))))
     }
 }
 
@@ -234,7 +251,7 @@ private struct OrbeGaze: View {
     var body: some View {
         GeometryReader { geo in
             let f = geo.frame(in: .global)
-            OrbeFigure(width: 25, mood: mood, look: still ? .zero : direction(from: CGPoint(x: f.midX, y: f.midY)),
+            StyledOrbe(width: 25, mood: mood, lookAt: still ? .zero : direction(from: CGPoint(x: f.midX, y: f.midY)),
                        blinking: blinking, stretch: stretch)
                 .animation(.easeOut(duration: 0.18), value: glow.point)
         }
