@@ -60,7 +60,7 @@ struct UsageRing: View {
     var body: some View {
         let kind = usage.mainKind(of: source)
         let window = usage.window(source, kind)
-        RingGauge(progress: (window?.usedPercentage ?? 0) / 100, tint: window?.tint ?? .clear, lineWidth: lineWidth)
+        RingGauge(progress: (window?.usedPercentage ?? 0) / 100, tint: window.map { usage.tint(source, $0) } ?? .clear, lineWidth: lineWidth)
             .padding(lineWidth / 2)
             .overlay { UsageLogo(name: source.logo, side: diameter * 0.52) }
             .frame(width: diameter, height: diameter)
@@ -74,15 +74,31 @@ struct UsageCompactSide: View {
     let leading: Bool
     let height: CGFloat
     @ObservedObject private var usage = AppEnvironment.shared.usage
+    @ObservedObject private var settings = AppEnvironment.shared.settings
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(usage.visible.enumerated()).filter { $0.offset.isMultiple(of: 2) == leading }, id: \.element.id) { _, source in
-                UsageRing(source: source, diameter: min(24, height - 8), lineWidth: 2)
-                    .frame(width: NotchSpacing.usageRing)
+                // O anel fica na ponta de fora e o número, voltado para a câmera.
+                HStack(spacing: 0) {
+                    if !leading, settings.usagePercent { percent(source) }
+                    UsageRing(source: source, diameter: min(24, height - 8), lineWidth: 2)
+                        .frame(width: NotchSpacing.usageRing)
+                    if leading, settings.usagePercent { percent(source) }
+                }
+                .frame(width: usage.itemWidth)
             }
         }
         .frame(width: usage.sideWidth, alignment: leading ? .leading : .trailing)
+    }
+
+    private func percent(_ source: UsageSource) -> some View {
+        let window = usage.window(source, usage.mainKind(of: source))
+        return Text(window?.text ?? "–")
+            .font(NotchFont.digits(11))
+            .foregroundStyle(window.map { usage.tint(source, $0) } ?? NotchColors.textSecondary)
+            .lineLimit(1)
+            .frame(width: NotchSpacing.usagePercent, alignment: leading ? .leading : .trailing)
     }
 }
 
@@ -141,6 +157,10 @@ struct UsageWidget: View {
             HStack(spacing: 7) {
                 UsageLogo(name: source.logo, side: 16)
                 Text(source.name).font(NotchFont.title()).foregroundStyle(.white)
+                Spacer(minLength: 4)
+                if let age = usage.ageText(source) {
+                    Text(age).font(NotchFont.micro()).foregroundStyle(NotchColors.textSecondary).lineLimit(1)
+                }
             }
             ForEach(usage.kinds(of: source), id: \.self) { kind in
                 Spacer(minLength: 4)
@@ -159,13 +179,13 @@ struct UsageWidget: View {
                 let window = usage.window(source, kind)
                 VStack(spacing: count > 2 ? 3 : 5) {
                     UsageRing(source: source, diameter: count == 1 ? 60 : count == 2 ? 48 : 30, lineWidth: count > 2 ? 2.5 : 3.5)
-                    Text(window?.text ?? "–").font(NotchFont.digits(count > 2 ? 11.5 : 14)).foregroundStyle(window?.tint ?? NotchColors.textSecondary)
+                    Text(window?.text ?? "–").font(NotchFont.digits(count > 2 ? 11.5 : 14)).foregroundStyle(window.map { usage.tint(source, $0) } ?? NotchColors.textSecondary)
                     if count <= 2 {
-                        Text(count == 2 ? distinctLabel(source) ?? kind.title : window?.resetText ?? "Sem dados ainda")
+                        Text(usage.isStale(source) ? usage.ageText(source) ?? "" : count == 2 ? distinctLabel(source) ?? kind.title : window?.resetText ?? "Sem dados ainda")
                             .font(NotchFont.micro()).foregroundStyle(NotchColors.textSecondary).lineLimit(1)
                     }
                 }
-                .help(source.fullName)
+                .help([source.fullName, usage.ageText(source)].compactMap { $0 }.joined(separator: " · "))
             }
         }
         .frame(maxHeight: .infinity)
@@ -185,14 +205,15 @@ private struct UsageBar: View {
                 Text(kind.title).foregroundStyle(.white)
                 if isDense, let window { detail(window.resetMoment) }
                 Spacer(minLength: 0)
-                Text(window?.text ?? "–").monospacedDigit().foregroundStyle(window?.tint ?? NotchColors.textSecondary)
+                Text(window?.text ?? "–").monospacedDigit().foregroundStyle(window.map { usage.tint(source, $0) } ?? NotchColors.textSecondary)
             }
             .font(NotchFont.label())
             .lineLimit(1)
-            BarGauge(progress: (window?.usedPercentage ?? 0) / 100, tint: window?.tint ?? .clear)
-            if !isDense { detail(window?.resetText ?? "Sem dados ainda") }
+            BarGauge(progress: (window?.usedPercentage ?? 0) / 100, tint: window.map { usage.tint(source, $0) } ?? .clear)
+            if !isDense { detail(usage.isStale(source) ? usage.ageText(source) ?? "" : window?.resetText ?? "Sem dados ainda") }
         }
         .accessibilityElement(children: .combine)
+        .help(usage.ageText(source) ?? "")
     }
 
     private func detail(_ text: String) -> some View {
