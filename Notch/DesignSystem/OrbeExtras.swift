@@ -16,7 +16,11 @@ final class OrbeState: ObservableObject {
     private var idleTimer: Timer?
     private static let idleLimit: TimeInterval = 120
 
-    var mode: OrbeMode { asleep ? .sleep : focus }
+    /// A soneca vale sempre; depois vem a escolha feita nas Configurações e, no automático, o foco.
+    var mode: OrbeMode {
+        if asleep { return .sleep }
+        return OrbeMode(rawValue: AppEnvironment.shared.settings.orbeModeRaw) ?? focus
+    }
 
     func start() {
         // O filtro de um foco que já estava ligado quando o app abriu.
