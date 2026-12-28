@@ -49,6 +49,11 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
+**Coming next**
+
+- **Orbe looks:** in **Settings > Orbe** pick Original, DJ or Dev and a color. He shows up in the closed notch, naps after 2 idle minutes and follows your Mac Focus (System Settings > Focus > Focus Filters > Mac Orbe).
+- **Usage percentage next to the ring:** the closed notch now shows the number (turn it off in **Settings > Widgets**). When the reading is old, ring and number turn grey and the widget says how long ago it was updated.
+
 **New in 0.7.0**
 
 - **Codex, Antigravity and Grok usage in the notch:** besides Claude Code, the ring and the "Uso dos agentes" widget show how much of your plan you have used in these three tools. It is off by default: turn each one on in **Settings > Widgets**. Made by [Lucas Canto](https://github.com/eulucaslim).
@@ -62,7 +67,6 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 - **Album cover with no setup:** with Spotify or Apple Music open, the cover, the song name and the controls show up in the panel right away. The first time, macOS asks if Mac Orbe can control the music app. To turn it off, go to **Settings > Widgets**. Made by [Lucas Canto](https://github.com/eulucaslim).
 - **New version alert:** turn it on in **Settings > General ("Geral") > Updates ("Atualizações")** and Orbe tells you in the notch when a new version is out, with a button that opens the download page. It never downloads or installs anything by itself, and it is off by default. Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
-- **Orbe looks:** in **Settings > Orbe** pick Original, DJ or Dev and a color. He shows up in the closed notch, naps after 2 idle minutes and follows your Mac Focus (System Settings > Focus > Focus Filters > Mac Orbe).
 
 **New in 0.4.0**
 
@@ -289,6 +293,11 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
 
+**Próxima versão**
+
+- **Visuais do Orbe:** em **Configurações > Orbe** escolha entre Original, DJ e Dev e a cor. Ele aparece no notch fechado, tira uma soneca depois de 2 minutos sem uso e muda com o foco do Mac (Ajustes do Sistema > Foco > Filtros de foco > Mac Orbe).
+- **Porcentagem ao lado do anel:** o notch fechado agora mostra o número (dá para desligar em **Configurações > Widgets**). Quando a leitura está velha, o anel e o número ficam cinza e o widget diz há quanto tempo foi atualizado.
+
 **Novidades da 0.7.0**
 
 - **Uso do Codex, Antigravity e Grok no notch:** além do Claude Code, o anel e o widget "Uso dos agentes" mostram quanto do plano você já usou nessas três ferramentas. Vem desligado: ligue cada uma em **Configurações > Widgets**. Feito por [Lucas Canto](https://github.com/eulucaslim).
@@ -302,7 +311,6 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 
 - **Capa do álbum sem configurar nada:** com o Spotify ou o Apple Music aberto, a capa, o nome da música e os controles já aparecem no painel. Na primeira vez o macOS pergunta se o Mac Orbe pode controlar o aplicativo de música. Para desligar, vá em **Configurações > Widgets**. Feito por [Lucas Canto](https://github.com/eulucaslim).
 - **Aviso de versão nova:** ligue em **Configurações > Geral > Atualizações** e o Orbe avisa no notch quando sair uma versão nova, com um botão que abre a página de download. Ele não baixa nem instala nada sozinho e vem desligado. Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
-- **Visuais do Orbe:** em **Configurações > Orbe** escolha entre Original, DJ e Dev e a cor. Ele aparece no notch fechado, tira uma soneca depois de 2 minutos sem uso e muda com o foco do Mac (Ajustes do Sistema > Foco > Filtros de foco > Mac Orbe).
 
 **Novidades da 0.4.0**
 
