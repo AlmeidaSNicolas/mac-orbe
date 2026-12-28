@@ -456,6 +456,7 @@ private struct WidgetsSection: View {
                 }
             }
             if usage.accounts.isEmpty { Text("Não encontrei o Claude Code neste Mac.").foregroundStyle(.secondary) }
+            if !settings.usageAccounts.isEmpty { Toggle("Mostrar a porcentagem ao lado do anel", isOn: bind(\.usagePercent)) }
             Text("O anel no notch enche conforme a janela de 5 horas do plano. Para ver as porcentagens, adicione o widget Uso dos agentes em Painel. Ligar uma conta acrescenta o Mac Orbe à status line no settings.json dela; a que você já usa continua funcionando, e uma cópia do arquivo fica ao lado. O número atualiza enquanto você usa o Claude Code, em planos pagos.")
                 .font(.caption).foregroundStyle(.secondary)
         }
