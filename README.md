@@ -56,7 +56,7 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
   - **Sound:** a volume for each app, plus the output device and the microphone. The first time you change an app's volume, macOS asks for permission to use system audio.
   - **Performance:** what is using the CPU and the memory, grouped by app.
   - **Network:** who is using the internet right now, with ping and speed tests that only run when you click.
-- **Orbe looks:** in **Settings > Orbe** pick Original, DJ or Dev and a color. He shows up in the closed notch, naps after 2 idle minutes and follows your Mac Focus (System Settings > Focus > Focus Filters > Mac Orbe). Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+- **Orbe looks:** in **Settings > Orbe** pick Original, DJ, Dev, Backend, DevOps or QA and a color. He shows up in the closed notch, naps after 2 idle minutes and can follow your Mac Focus (needs Full Disk Access). Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 - **Usage percentage next to the ring:** the closed notch now shows the number (turn it off in **Settings > Widgets**). When the reading is old, ring and number turn grey and the widget says how long ago it was updated. Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 
 **New in 0.7.0**
@@ -308,7 +308,7 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
   - **Som:** um volume para cada aplicativo, além da saída e do microfone. Na primeira vez que você muda o volume de um aplicativo, o macOS pede permissão para usar o áudio do sistema.
   - **Desempenho:** o que está usando o processador e a memória, agrupado por aplicativo.
   - **Rede:** quem está usando a internet agora, com testes de ping e de velocidade que só rodam quando você clica.
-- **Visuais do Orbe:** em **Configurações > Orbe** escolha entre Original, DJ e Dev e a cor. Ele aparece no notch fechado, tira uma soneca depois de 2 minutos sem uso e muda com o foco do Mac (Ajustes do Sistema > Foco > Filtros de foco > Mac Orbe). Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+- **Visuais do Orbe:** em **Configurações > Orbe** escolha entre Original, DJ, Dev, Backend, DevOps e QA e a cor. Ele aparece no notch fechado, tira uma soneca depois de 2 minutos sem uso e pode mudar com o foco do Mac (precisa de Acesso Total ao Disco). Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 - **Porcentagem ao lado do anel:** o notch fechado agora mostra o número (dá para desligar em **Configurações > Widgets**). Quando a leitura está velha, o anel e o número ficam cinza e o widget diz há quanto tempo foi atualizado. Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 
 **Novidades da 0.7.0**
