@@ -39,7 +39,10 @@ final class UsageService: ObservableObject {
     @Published private(set) var readings: [String: UsageReading] = [:]
     @Published private(set) var errors: [String: String] = [:]
     @Published private(set) var missingAgents: Set<UsageAgent> = []
+    /// Quando cada leitura chegou.
+    @Published private(set) var updatedAt: [String: Date] = [:]
     var onVisible: (() -> Void)?
+    private var clock: Timer?
 
     private static let refreshInterval: TimeInterval = 15 * 60
 
@@ -61,6 +64,14 @@ final class UsageService: ObservableObject {
         load()
         sync()
         locateAgents()
+        // Sem leitura nova nada muda sozinho: o relógio faz a idade do número aparecer.
+        let tick = Timer(timeInterval: 60, repeats: true) { [weak self] _ in
+            guard let self, !self.visible.isEmpty else { return }
+            self.objectWillChange.send()
+        }
+        tick.tolerance = 10
+        RunLoop.main.add(tick, forMode: .common)
+        clock = tick
         let fd = open(folder.path, O_EVTONLY)
         guard fd >= 0 else { return }
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: .write, queue: .main)
@@ -150,6 +161,7 @@ final class UsageService: ObservableObject {
         switch result {
         case .success(let reading):
             readings[agent.id] = reading
+            updatedAt[agent.id] = Date()
             errors[agent.id] = nil
             scheduleExpiry()
         case .failure(let error):
@@ -180,6 +192,7 @@ final class UsageService: ObservableObject {
     func eraseReadings() {
         for url in files() { try? FileManager.default.removeItem(at: url) }
         readings = [:]
+        updatedAt = [:]
     }
 
     /// Vazia depois da renovação, porque o número antigo deixa de valer.
@@ -195,7 +208,29 @@ final class UsageService: ObservableObject {
 
     func mainKind(of source: UsageSource) -> UsageWindow.Kind { kinds(of: source).first ?? .week }
 
-    var sideWidth: CGFloat { CGFloat((visible.count + 1) / 2) * NotchSpacing.usageRing }
+    var itemWidth: CGFloat { NotchSpacing.usageRing + (settings.usagePercent ? NotchSpacing.usagePercent : 0) }
+
+    var sideWidth: CGFloat { CGFloat((visible.count + 1) / 2) * itemWidth }
+
+    // MARK: - Idade do número
+
+    /// Os outros agentes são consultados a cada 15 minutos; o Claude Code avisa enquanto é usado.
+    func isStale(_ source: UsageSource) -> Bool {
+        guard let date = updatedAt[source.id] else { return false }
+        return Date().timeIntervalSince(date) > (UsageAgent(rawValue: source.id) == nil ? 10 * 60 : 20 * 60)
+    }
+
+    func ageText(_ source: UsageSource) -> String? {
+        guard let date = updatedAt[source.id] else { return nil }
+        let minutes = max(0, Int(Date().timeIntervalSince(date) / 60))
+        if minutes < 1 { return "Atualizado agora" }
+        return minutes < 60 ? "Atualizado há \(minutes) min" : "Atualizado há \(minutes / 60) h"
+    }
+
+    /// Cinza quando o número está velho, para não parecer o atual.
+    func tint(_ source: UsageSource, _ window: UsageWindow) -> Color {
+        isStale(source) ? Color.gray : window.tint
+    }
 
     private static func message(for error: Error) -> String {
         error is JSONFieldEditor.Failure ? "O settings.json desta conta não pôde ser lido. Confira o arquivo e tente de novo." : error.localizedDescription
@@ -249,6 +284,10 @@ final class UsageService: ObservableObject {
             guard let data = try? Data(contentsOf: url), let reading = try? ClaudeRateLimits.reading(from: data) else { continue }
             let id = url.deletingPathExtension().lastPathComponent
             next[id] = readings[id].map(reading.merged) ?? reading
+            // O script grava o arquivo a cada status line, então a data dele é a da última notícia.
+            if let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate, updatedAt[id] != date {
+                updatedAt[id] = date
+            }
         }
         if next != readings { readings = next }
         scheduleExpiry()
