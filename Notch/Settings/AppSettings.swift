@@ -139,6 +139,8 @@ final class AppSettings: ObservableObject {
     @Stored("agentsPort") var agentsPort = 47821
     /// Contas do Claude Code cujo uso aparece no notch. Vazio = nenhum settings.json é tocado.
     @Stored("usageAccounts") var usageAccounts: [String] = []
+    /// Escreve a porcentagem da janela de 5 horas ao lado do anel, no notch fechado.
+    @Stored("usagePercent") var usagePercent = false
     @Stored("pauseMusicOnCalls") var pauseMusicOnCalls = false
     @Stored("pauseMusicOnVideo") var pauseMusicOnVideo = false
     @Stored("resumeMusicAfter") var resumeMusicAfter = true
