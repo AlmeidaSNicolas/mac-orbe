@@ -67,7 +67,9 @@ final class UsageService: ObservableObject {
         readings[account.id]?[keyPath: key].flatMap { $0.resetsAt > Date() ? $0 : nil }
     }
 
-    var sideWidth: CGFloat { CGFloat((visible.count + 1) / 2) * NotchSpacing.usageRing }
+    var itemWidth: CGFloat { NotchSpacing.usageRing + (settings.usagePercent ? NotchSpacing.usagePercent : 0) }
+
+    var sideWidth: CGFloat { CGFloat((visible.count + 1) / 2) * itemWidth }
 
     private static func message(for error: Error) -> String {
         error is JSONFieldEditor.Failure ? "O settings.json desta conta não pôde ser lido. Confira o arquivo e tente de novo." : error.localizedDescription
