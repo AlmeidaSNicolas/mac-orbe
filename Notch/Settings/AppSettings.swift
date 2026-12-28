@@ -141,6 +141,8 @@ final class AppSettings: ObservableObject {
     @Stored("usageAccounts") var usageAccounts: [String] = []
     /// Outros agentes cujo uso aparece no notch. Vazio = nenhum comando deles é executado.
     @Stored("usageAgents") var usageAgents: [String] = []
+    /// Escreve a porcentagem ao lado do anel, no notch fechado.
+    @Stored("usagePercent") var usagePercent = true
     @Stored("pauseMusicOnCalls") var pauseMusicOnCalls = false
     @Stored("pauseMusicOnVideo") var pauseMusicOnVideo = false
     @Stored("resumeMusicAfter") var resumeMusicAfter = true
