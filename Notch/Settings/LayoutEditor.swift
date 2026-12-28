@@ -21,6 +21,7 @@ extension WidgetKind {
         case .whatsapp: return Color(hex: 0x1FA855)
         case .discord: return NotchColors.discord
         case .prompter: return Color(hex: 0x636366)
+        case .octo: return Color(hex: 0x0FA892)
         }
     }
 
@@ -43,6 +44,7 @@ extension WidgetKind {
         case .whatsapp: return "Atalho para o WhatsApp."
         case .discord: return "Atalho para o Discord."
         case .prompter: return "Pauta para ler durante a reunião."
+        case .octo: return "Os agentes abertos no Octo e quem está esperando você."
         }
     }
 }
