@@ -47,15 +47,31 @@ struct UsageCompactSide: View {
     let leading: Bool
     let height: CGFloat
     @ObservedObject private var usage = AppEnvironment.shared.usage
+    @ObservedObject private var settings = AppEnvironment.shared.settings
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(usage.visible.enumerated()).filter { $0.offset.isMultiple(of: 2) == leading }, id: \.element.id) { _, account in
-                UsageRing(account: account, diameter: min(24, height - 8), lineWidth: 2)
-                    .frame(width: NotchSpacing.usageRing)
+                // O anel fica sempre na ponta de fora e o número, voltado para a câmera.
+                HStack(spacing: 0) {
+                    if !leading, settings.usagePercent { percent(account) }
+                    UsageRing(account: account, diameter: min(24, height - 8), lineWidth: 2)
+                        .frame(width: NotchSpacing.usageRing)
+                    if leading, settings.usagePercent { percent(account) }
+                }
+                .frame(width: usage.itemWidth)
             }
         }
         .frame(width: usage.sideWidth, alignment: leading ? .leading : .trailing)
+    }
+
+    private func percent(_ account: UsageAccount) -> some View {
+        let w = usage.window(account, \.fiveHour)
+        return Text(w?.text ?? "–")
+            .font(NotchFont.digits(11))
+            .foregroundStyle(w?.tint ?? NotchColors.textSecondary)
+            .lineLimit(1)
+            .frame(width: NotchSpacing.usagePercent, alignment: leading ? .leading : .trailing)
     }
 }
 
