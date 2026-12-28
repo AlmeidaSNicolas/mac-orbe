@@ -549,7 +549,7 @@ private struct WidgetsSection: View {
             }
             Text("O anel no notch enche conforme a janela mais curta do plano: 5 horas, quando existe, ou a semana. Para ver as porcentagens, adicione o widget Uso dos agentes em Painel.")
                 .font(.caption).foregroundStyle(.secondary)
-            Text("Claude Code: ligar uma conta acrescenta o Mac Orbe à status line no settings.json dela; a que você já usa continua funcionando, e uma cópia do arquivo fica ao lado. O número atualiza enquanto você usa o Claude Code, em planos pagos.")
+            Text("Claude Code: ligar uma conta acrescenta o Mac Orbe à status line no settings.json dela; a que você já usa continua funcionando, e uma cópia do arquivo fica ao lado. A cada 5 minutos o Mac Orbe também pede ao Claude Code o total da conta, que já inclui o site e o app. Nenhuma mensagem é enviada e o Mac Orbe não lê o seu login. Vale em planos pagos.")
                 .font(.caption).foregroundStyle(.secondary)
             Text("Codex, Antigravity e Grok: o Mac Orbe executa o comando de cada um a cada 15 minutos e ao abrir o painel. A própria ferramenta faz a consulta pela internet. O Mac Orbe não lê o seu login nem muda as configurações delas.")
                 .font(.caption).foregroundStyle(.secondary)
