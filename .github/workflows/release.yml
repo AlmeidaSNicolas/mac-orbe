@@ -18,7 +18,10 @@ jobs:
         run: xcodebuild -version
 
       - name: Compilar
-        run: Scripts/build.sh
+        # A versão do app vem da tag (v0.3.0 vira 0.3.0), para o aviso de versão nova comparar certo.
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${VERSION%%-*}" Scripts/build.sh
 
       - name: Conferir assinatura e arquiteturas
         run: |
@@ -26,6 +29,7 @@ jobs:
           lipo -info "build/Release/Mac Orbe.app/Contents/MacOS/Mac Orbe"
           test -f "build/Release/Mac Orbe.app/Contents/Resources/AppIcon.icns"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "build/Release/Mac Orbe.app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "build/Release/Mac Orbe.app/Contents/Info.plist"
 
       - name: Empacotar
         run: ditto -c -k --sequesterRsrc --keepParent "build/Release/Mac Orbe.app" Mac-Orbe.zip

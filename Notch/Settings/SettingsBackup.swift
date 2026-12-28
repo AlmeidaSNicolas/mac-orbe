@@ -55,6 +55,7 @@ enum SettingsBackup {
             layout.currentIndex = 0
         }
         AppEnvironment.shared.applyDockPolicy()
+        AppEnvironment.shared.updates.start()
         return applied
     }
 
@@ -64,6 +65,7 @@ enum SettingsBackup {
         for key in keys(of: settings) { UserDefaults.standard.removeObject(forKey: key) }
         layout.reset()
         AppEnvironment.shared.applyDockPolicy()
+        AppEnvironment.shared.updates.start()
     }
 }
 

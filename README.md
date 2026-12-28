@@ -214,7 +214,8 @@ To connect Claude Code with its official hooks, see [`Documentation/AGENTES.md`]
 - The only internet connections are:
   - the Spotify album cover, while music is on;
   - your question to ChatGPT, sent to OpenAI through Codex, if you choose to get answers in the notch;
-  - the pull request list from GitHub, every 5 minutes, if you add a repository.
+  - the pull request list from GitHub, every 5 minutes, if you add a repository;
+  - the new version check on GitHub, only if you turn it on in Settings or ask for it.
 
 ## Known limits
 
@@ -395,7 +396,8 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 - As conexões com a internet são só estas:
   - a capa do álbum do Spotify, quando a música está ativa;
   - a sua pergunta ao ChatGPT, enviada à OpenAI pelo Codex, se você escolher responder no notch;
-  - a lista de pull requests do GitHub, a cada 5 minutos, se você cadastrar um repositório.
+  - a lista de pull requests do GitHub, a cada 5 minutos, se você cadastrar um repositório;
+  - a consulta de versão nova no GitHub, só se você ligar ou pedir nos Ajustes.
 
 ## Limites conhecidos
 

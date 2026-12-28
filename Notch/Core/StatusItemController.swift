@@ -103,6 +103,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let v = NSMenuItem(title: "Mac Orbe \(version) (\(build))", action: nil, keyEquivalent: "")
         v.isEnabled = false
         menu.addItem(v)
+        if let release = env.updates.available {
+            add(menu, "Baixar a versão \(release.version)…", #selector(download))
+        }
         menu.addItem(.separator())
         add(menu, "Encerrar Mac Orbe", #selector(quit), key: "q")
     }
@@ -123,6 +126,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func pause() { env.settings.pauseActivities.toggle() }
     @objc private func settings() { env.showSettings() }
     @objc private func welcome() { env.showWelcome() }
+    @objc private func download() {
+        if let url = env.updates.available?.url { NSWorkspace.shared.open(url) }
+    }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func openWidget(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let kind = WidgetKind(rawValue: raw) else { return }

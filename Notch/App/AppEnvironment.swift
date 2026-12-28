@@ -24,6 +24,7 @@ final class AppEnvironment {
     let audio: AudioActivityService
     let whatsapp = WhatsAppFavorites()
     let mirror = MirrorService()
+    let updates: UpdateService
     let downloads: DownloadService
     let wellbeing: WellbeingService
     let chat: ChatService
@@ -37,6 +38,7 @@ final class AppEnvironment {
 
     private init() {
         screens = ScreenManager(settings: settings)
+        updates = UpdateService(settings: settings, activities: activities)
         manager = NotchManager(settings: settings, layout: layout, activities: activities, screens: screens)
         music = MusicService(settings: settings, activities: activities)
         calendar = CalendarService(settings: settings, activities: activities)
@@ -66,6 +68,7 @@ final class AppEnvironment {
         agents.start()
         badges.start()
         audio.start()
+        updates.start()
         downloads.start()
         wellbeing.start()
         chat.onLayout = { [weak self] in self?.manager.objectWillChange.send() }
@@ -180,6 +183,7 @@ final class AppEnvironment {
         notes.deleteAll()
         for name in ["layout", "layout2", "layout3", "layout4", "tray", "clipboard", "notes", "shortcuts", "shortcuts2", "whatsapp"] { JSONStore.remove(name) }
         settings.resetAll()
+        updates.start()
         layout.reset()
     }
 }
