@@ -24,7 +24,8 @@ struct Contributor: Identifiable {
             gitHub: "https://github.com/AlmeidaSNicolas"),
         Contributor(
             name: "Lucas Canto",
-            work: "Fez a capa do álbum aparecer sozinha no player.",
+            work: "Fez a capa do álbum aparecer sozinha no player e o uso do Claude Code no notch.",
+            linkedIn: "https://www.linkedin.com/in/lucaslimacanto/",
             gitHub: "https://github.com/eulucaslim"),
     ]
 }
