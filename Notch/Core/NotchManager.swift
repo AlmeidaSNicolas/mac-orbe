@@ -19,6 +19,8 @@ final class NotchManager: ObservableObject {
     @Published private(set) var peeking = false
     /// Tela de acesso rápido (som, desempenho ou rede) aberta no lugar da página de widgets.
     @Published private(set) var central: CentralTab?
+    /// Direção da última troca, para a tela nova entrar pelo lado certo.
+    private(set) var centralForward = true
     /// O conteúdo do painel já está montado (invisível). Montar custa vários quadros, então isso
     /// acontece antes de a forma começar a crescer, nunca durante a animação.
     @Published private(set) var contentMounted = false
@@ -381,7 +383,9 @@ final class NotchManager: ObservableObject {
 
     /// Abre som, desempenho ou rede. Tocar de novo no mesmo botão volta para os widgets.
     func showCentral(_ tab: CentralTab) {
-        withAnimation(SpringPresets.widget(motion)) { central = central == tab ? nil : tab }
+        let order = CentralTab.allCases
+        centralForward = (order.firstIndex(of: tab) ?? 0) >= (central.flatMap { order.firstIndex(of: $0) } ?? -1)
+        withAnimation(SpringPresets.reorder(motion)) { central = central == tab ? nil : tab }
         if !state.isOpenFamily { open(pin: true) }
     }
 

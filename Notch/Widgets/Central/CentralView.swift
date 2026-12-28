@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 /// Telas de acesso rápido da barra de cima: som, desempenho e rede.
 enum CentralTab: String, CaseIterable, Identifiable {
@@ -78,12 +79,14 @@ struct OwnerIcon: View {
     }
 }
 
-/// Controle deslizante de volume. A marca fina mostra onde fica o 100% quando dá para passar dele.
+/// Barra de volume grossa, para arrastar em qualquer ponto. O risco marca os 100% quando dá para passar deles.
 struct LevelSlider: View {
     var value: Double
     var maximum: Double = 1
     var tint: Color = .white
     var dimmed = false
+    var height: CGFloat = 18
+    var symbol: String? = nil
     var label: String
     var onChange: (Double) -> Void
     @State private var dragging = false
@@ -92,34 +95,41 @@ struct LevelSlider: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
-            let thumb: CGFloat = 12
-            let x = CGFloat(max(0, min(1, value / maximum))) * (w - thumb)
+            let fraction = CGFloat(max(0, min(1, value / maximum)))
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.16)).frame(height: 5)
-                Capsule().fill(tint.opacity(dimmed ? 0.35 : 1)).frame(width: x + thumb / 2, height: 5)
+                Color.white.opacity(hovering || dragging ? 0.17 : 0.11)
+                Rectangle().fill(tint.opacity(dimmed ? 0.28 : 1)).frame(width: w * fraction)
+                    .overlay(alignment: .trailing) {
+                        Capsule().fill(.white.opacity(dimmed || fraction < 0.04 ? 0 : 0.9)).frame(width: 3, height: height * 0.5).padding(.trailing, 4)
+                    }
                 if maximum > 1 {
-                    Capsule().fill(Color.white.opacity(0.4)).frame(width: 1.5, height: 10)
-                        .offset(x: CGFloat(1 / maximum) * (w - thumb) + thumb / 2 - 0.75)
+                    Rectangle().fill(value > 1.001 ? Color.black.opacity(0.35) : Color.white.opacity(0.35)).frame(width: 1.5)
+                        .offset(x: w * CGFloat(1 / maximum) - 0.75)
+                        .opacity(abs(value - 1) < 0.001 ? 0 : 1)
                 }
-                Circle().fill(.white.opacity(dimmed ? 0.55 : 1))
-                    .frame(width: thumb, height: thumb)
-                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
-                    .scaleEffect(dragging ? 1.2 : (hovering ? 1.08 : 1))
-                    .offset(x: x)
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: height * 0.46, weight: .semibold)).foregroundStyle(.white)
+                        .contentTransition(.symbolEffect(.replace)).padding(.leading, 9)
+                }
             }
-            .frame(maxHeight: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: height * 0.38, style: .continuous))
+            // Engorda de leve enquanto está na mão.
+            .scaleEffect(x: 1, y: dragging && !MotionSettings.current.reduceMotion ? 1.14 : 1)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { g in
-                    dragging = true
-                    onChange(max(0, min(1, Double((g.location.x - thumb / 2) / max(1, w - thumb)))) * maximum)
+                    if !dragging { dragging = true }
+                    let next = max(0, min(1, Double(g.location.x / max(1, w)))) * maximum
+                    tick(from: value, to: next)
+                    onChange(next)
                 }
                 .onEnded { _ in dragging = false })
             .onHover { hovering = $0 }
-            .animation(.easeOut(duration: 0.12), value: dragging)
-            .animation(.easeOut(duration: 0.12), value: hovering)
+            .animation(SpringPresets.button, value: dragging)
+            .animation(.easeOut(duration: MotionTokens.hoverFeedback), value: hovering)
+            .animation(dragging ? nil : .spring(response: 0.3, dampingFraction: 0.85), value: value)
         }
-        .frame(height: 20)
+        .frame(height: height)
         .accessibilityElement()
         .accessibilityLabel(label)
         .accessibilityValue("\(Int((value * 100).rounded())) por cento")
@@ -131,18 +141,50 @@ struct LevelSlider: View {
             }
         }
     }
+
+    /// Um toque no trackpad ao chegar no zero, nos 100% e no fim.
+    private func tick(from old: Double, to new: Double) {
+        guard AppEnvironment.shared.settings.haptics else { return }
+        for stop in [0, 1, maximum] where (old - stop) * (new - stop) <= 0 && old != stop && old != new {
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+            return
+        }
+    }
 }
 
 /// Texto curto quando ainda não há o que listar.
 struct CentralNote: View {
-    let symbol: String
     let text: String
+    var mood = OrbeMood.idle
     var body: some View {
-        VStack(spacing: 7) {
-            Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(NotchColors.textSecondary)
+        VStack(spacing: 9) {
+            OrbeBadge(mood: mood)
             Text(text).font(NotchFont.caption()).foregroundStyle(NotchColors.textSecondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Linhas que piscam de leve enquanto a primeira medida não chega.
+struct CentralSkeleton: View {
+    var body: some View {
+        PhaseAnimator([0.05, 0.11]) { glow in
+            VStack(spacing: 12) {
+                ForEach(0..<6, id: \.self) { i in
+                    HStack(spacing: 9) {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous).frame(width: 22, height: 22)
+                        Capsule().frame(width: [120, 84, 140, 96, 110, 76][i], height: 9)
+                        Spacer()
+                        Capsule().frame(width: 52, height: 9)
+                    }
+                }
+            }
+            .foregroundStyle(Color.white.opacity(glow))
+        } animation: { _ in .easeInOut(duration: 0.8) }
+        .padding(.horizontal, 12).padding(.top, 8)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .accessibilityElement()
+        .accessibilityLabel("Medindo")
     }
 }
 

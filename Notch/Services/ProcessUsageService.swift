@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Darwin
 
 /// Quanto cada aplicativo usa de processador e memória. Só mede com a tela de desempenho aberta.
@@ -72,8 +73,10 @@ final class ProcessUsageService: ObservableObject {
             DispatchQueue.main.async {
                 self.busy = false
                 guard let result else { return }
-                self.groups = result.groups
-                if result.hasCPU { self.hasCPU = true }
+                withAnimation(NetworkUsageService.listAnimation) {
+                    self.groups = result.groups
+                    if result.hasCPU { self.hasCPU = true }
+                }
                 if pressure != self.pressure { self.pressure = pressure }
                 if swap != self.swapGB { self.swapGB = swap }
             }

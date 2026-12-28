@@ -19,7 +19,7 @@ struct ExpandedNotchView: View {
                     CentralView(tab: tab)
                         .id(tab)
                         .padding(.horizontal, NotchSpacing.panelInset)
-                        .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
+                        .transition(.page(forward: manager.centralForward, m))
                 } else {
                     PageView(page: layout.currentPage)
                         .id(layout.currentPage.id)
@@ -94,10 +94,10 @@ struct ExpandedNotchView: View {
                     PillButton(title: "Concluir", tint: settings.accent) { manager.setEditing(false) }
                 } else {
                     if manager.expandedWidth >= 700 {
-                        ForEach(CentralTab.allCases) { CentralButton(tab: $0) }
+                        ForEach(CentralTab.allCases) { CentralButton(tab: $0, namespace: nav) }
                     } else {
                         // No painel estreito cabe um botão só; os outros aparecem com a tela aberta.
-                        CentralButton(tab: .sound)
+                        CentralButton(tab: .sound, namespace: nav)
                     }
                     if manager.expandedWidth >= 700 {
                         Rectangle().fill(Color.white.opacity(0.14)).frame(width: 1, height: 12).padding(.horizontal, 4)
@@ -139,6 +139,7 @@ struct ExpandedNotchView: View {
 /// Botão de acesso rápido na barra de cima. Com a tela aberta, mostra também o nome.
 private struct CentralButton: View {
     let tab: CentralTab
+    let namespace: Namespace.ID
     @ObservedObject private var manager = AppEnvironment.shared.manager
     @State private var hovering = false
 
@@ -147,12 +148,22 @@ private struct CentralButton: View {
         Button { manager.showCentral(tab) } label: {
             HStack(spacing: 4) {
                 Image(systemName: tab.symbol).font(.system(size: 11, weight: .semibold))
+                    .symbolEffect(.bounce, value: selected)
                 if selected { Text(tab.title).font(NotchFont.label(1.03)).lineLimit(1).fixedSize().transition(.opacity) }
             }
             .foregroundStyle(selected || hovering ? .white : Color.white.opacity(0.85))
             .padding(.horizontal, selected ? 8 : 0)
             .frame(minWidth: 24).frame(height: 22)
-            .background(Capsule().fill(Color.white.opacity(selected ? 0.18 : (hovering ? 0.12 : 0))))
+            .background {
+                if selected {
+                    // A mesma cápsula das páginas: ela desliza de um botão para o outro.
+                    Capsule().fill(Color.white.opacity(0.16))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5))
+                        .matchedGeometryEffect(id: "page", in: namespace)
+                } else {
+                    Capsule().fill(Color.white.opacity(hovering ? 0.12 : 0))
+                }
+            }
             .contentShape(Capsule())
         }
         .buttonStyle(PressableStyle())

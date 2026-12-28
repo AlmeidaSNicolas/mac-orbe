@@ -7,26 +7,25 @@ struct NetworkPanel: View {
     var body: some View {
         HStack(spacing: 10) {
             VStack(spacing: 10) {
-                CentralCard { now }
-                CentralCard { tests }
+                CentralCard { now }.staggeredEntrance(0)
+                CentralCard { tests }.staggeredEntrance(1)
             }
             .frame(width: 300)
-            CentralCard(padding: 0) { list }
+            CentralCard(padding: 0) { list }.staggeredEntrance(2)
         }
         .onAppear { network.beginViewing() }
         .onDisappear { network.endViewing() }
     }
 
     private var now: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Uso agora").font(NotchFont.title(0.95)).foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(network.ping == .running ? "Testando o ping" : "Uso agora").font(NotchFont.title()).foregroundStyle(.white)
+                .contentTransition(.opacity)
+            NetworkFlow(down: network.down, up: network.up, pinging: network.ping == .running).frame(maxHeight: .infinity)
             HStack(spacing: 14) {
                 rate("arrow.down", "Recebendo", network.down, NotchColors.green)
                 rate("arrow.up", "Enviando", network.up, NotchColors.orange)
             }
-            Spacer(minLength: 2)
-            Sparkline(values: scaled, tint: NotchColors.green).frame(height: 30)
-                .accessibilityHidden(true)
         }
     }
 
@@ -34,17 +33,12 @@ struct NetworkPanel: View {
         HStack(spacing: 6) {
             Image(systemName: symbol).font(.system(size: 11, weight: .bold)).foregroundStyle(tint)
             VStack(alignment: .leading, spacing: 0) {
-                Text(SystemService.rate(value)).font(NotchFont.digits(14)).foregroundStyle(.white).contentTransition(.numericText())
+                Text(value >= 100 && value < 1000 ? "< 1 KB/s" : SystemService.rate(value)).font(NotchFont.digits(14)).foregroundStyle(.white).contentTransition(.numericText()).animation(.easeOut(duration: 0.25), value: value)
                 Text(title).font(NotchFont.micro()).foregroundStyle(NotchColors.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-
-    private var scaled: [Double] {
-        let top = max(network.history.max() ?? 0, 20_000)
-        return network.history.map { $0 / top }
     }
 
     // MARK: - Testes
@@ -54,14 +48,23 @@ struct NetworkPanel: View {
             HStack {
                 result("Ping", pingText, pingDetail, pingTint)
                 Spacer(minLength: 6)
-                testButton(running: network.ping == .running, title: "Testar") { network.runPing() }
+                if case .done(let p) = network.ping { PingBars(times: p.times).padding(.trailing, 6).transition(.opacity) }
+                if network.ping == .running {
+                    ProgressView().controlSize(.small).frame(width: 54, height: 22)
+                } else {
+                    testButton(done: isDone(network.ping)) { network.runPing() }
+                }
             }
             .frame(maxHeight: .infinity)
             Rectangle().fill(NotchColors.separator).frame(height: 1)
             HStack {
                 result("Velocidade", speedText, speedDetail, .white)
                 Spacer(minLength: 6)
-                testButton(running: network.speed == .running, title: "Testar") { network.runSpeed() }
+                if network.speed == .running {
+                    CountdownRing(seconds: NetworkUsageService.speedSeconds).frame(width: 54, height: 24).transition(.scale.combined(with: .opacity))
+                } else {
+                    testButton(done: isDone(network.speed)) { network.runSpeed() }
+                }
             }
             .frame(maxHeight: .infinity)
         }
@@ -78,12 +81,18 @@ struct NetworkPanel: View {
         .accessibilityElement(children: .combine)
     }
 
+    private func isDone<V>(_ test: NetworkUsageService.Test<V>) -> Bool {
+        if case .done = test { return true }
+        return false
+    }
+
+    /// Depois do primeiro resultado vira só uma seta de repetir, para sobrar lugar para os números.
     @ViewBuilder
-    private func testButton(running: Bool, title: String, action: @escaping () -> Void) -> some View {
-        if running {
-            ProgressView().controlSize(.small).frame(width: 54, height: 22)
+    private func testButton(done: Bool, action: @escaping () -> Void) -> some View {
+        if done {
+            IconButton(symbol: "arrow.clockwise", size: 11, tint: .white, active: true, help: "Testar de novo", action: action)
         } else {
-            PillButton(title: title, action: action)
+            PillButton(title: "Testar", action: action)
         }
     }
 
@@ -103,8 +112,8 @@ struct NetworkPanel: View {
         case .running: return "Enviando 10 sinais…"
         case .failed(let why): return why
         case .done(let p):
-            let quality = p.jitter > 20 ? "Resposta instável" : p.average < 50 ? "Ótimo para chamada e jogo" : (p.average < 120 ? "Bom para chamada" : "Lento para chamada e jogo")
-            return p.loss > 0 ? String(format: "%.0f%% dos sinais se perderam", p.loss) : quality + String(format: ", varia %.0f ms", p.jitter)
+            let quality = p.jitter > 20 ? "Resposta instável" : p.average < 50 ? "Ótimo para jogo e chamada" : (p.average < 120 ? "Bom para chamada" : "Lento para chamada e jogo")
+            return p.loss > 0 ? String(format: "%.0f%% dos sinais se perderam", p.loss) : quality
         }
     }
 
@@ -141,14 +150,15 @@ struct NetworkPanel: View {
             .frame(height: 22)
             .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 4)
             if network.groups.isEmpty {
-                CentralNote(symbol: "network", text: network.measuring ? "Ninguém está usando a internet agora." : "Medindo…")
+                if network.measuring { CentralNote(text: "Ninguém está usando a internet agora.", mood: .sleepy) } else { CentralSkeleton() }
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(network.groups.sorted { ($0.down + $0.up, $0.total) > ($1.down + $1.up, $1.total) }) { g in
+                    VStack(spacing: 0) {
+                        ForEach(network.groups.sorted { ($0.total, $0.owner.name) > ($1.total, $1.owner.name) }) { g in
                             HStack(spacing: 0) {
                                 OwnerIcon(owner: g.owner).padding(.trailing, 9)
-                                Text(g.owner.name).font(NotchFont.body()).foregroundStyle(.white).lineLimit(1)
+                                Text(g.owner.name).font(NotchFont.body()).foregroundStyle(.white).lineLimit(1).frame(width: 150, alignment: .leading)
+                                BarGauge(progress: share(g), tint: g.owner.color, height: 8).opacity(g.down + g.up < 100 ? 0.45 : 1)
                                 Spacer(minLength: 6)
                                 value(g.down, NotchColors.green)
                                 value(g.up, NotchColors.orange)
@@ -165,6 +175,11 @@ struct NetworkPanel: View {
                 .scrollIndicators(.never)
             }
         }
+    }
+
+    /// Parte de cada um no total desde que a tela abriu, comparada com quem mais usou.
+    private func share(_ g: NetworkUsageService.Group) -> Double {
+        g.total / max(1, network.groups.map(\.total).max() ?? 1)
     }
 
     private func value(_ v: Double, _ tint: Color) -> some View {

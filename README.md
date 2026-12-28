@@ -46,6 +46,7 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 | **Focus** | Timer, battery, CPU, memory, coding agents and notes |
 | **Meeting** | Your talking points in large type, right below the camera, with auto-scroll |
 | **Files** | File tray, clipboard history (off until you turn it on) and camera mirror |
+| **Quick access** | Volume of each app, output and microphone; what is using the CPU and memory; who is using the internet, with ping and speed tests |
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
@@ -288,6 +289,7 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 | **Foco** | Timer, bateria, processador, memória, agentes de código e notas |
 | **Reunião** | Sua pauta em letra grande, logo abaixo da câmera, com rolagem automática |
 | **Arquivos** | Bandeja de arquivos, histórico da área de transferência (desligado até você ligar) e espelho da câmera |
+| **Acesso rápido** | Volume de cada app, da saída e do microfone; o que está usando o processador e a memória; quem está usando a internet, com teste de ping e de velocidade |
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
 

@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import Darwin
 
 /// Quem está usando a internet, ping e teste de velocidade, com as ferramentas que já vêm no macOS
@@ -14,7 +14,13 @@ final class NetworkUsageService: ObservableObject {
         var id: String { owner.id }
     }
 
-    struct Ping: Equatable { var average: Double; var jitter: Double; var loss: Double }
+    struct Ping: Equatable {
+        var average: Double
+        var jitter: Double
+        var loss: Double
+        /// Tempo de cada sinal; vazio quando ele se perdeu.
+        var times: [Double?] = []
+    }
     struct Speed: Equatable { var down: Double; var up: Double }
     enum Test<Value: Equatable>: Equatable { case idle, running, done(Value), failed(String) }
 
@@ -26,7 +32,13 @@ final class NetworkUsageService: ObservableObject {
     @Published private(set) var ping = Test<Ping>.idle
     @Published private(set) var speed = Test<Speed>.idle
 
+    /// Quem passa na frente desliza até o lugar novo.
+    static var listAnimation: Animation {
+        MotionSettings.current.reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86)
+    }
+
     static let pingHost = "1.1.1.1"
+    static let speedSeconds = 20.0
     private static let interval = 2.0
     /// O nettop termina sozinho depois de uns 2 minutos e é aberto de novo se a tela continuar à vista.
     /// Assim, se o Orbe for encerrado à força, ele não fica rodando para sempre.
@@ -150,7 +162,7 @@ final class NetworkUsageService: ObservableObject {
                 g.total += old.total
                 next[old.id] = g
             }
-            self.groups = Array(next.values)
+            withAnimation(Self.listAnimation) { self.groups = Array(next.values) }
             self.down = sum.values.reduce(0) { $0 + $1.down }
             self.up = sum.values.reduce(0) { $0 + $1.up }
             self.history = Array((self.history + [self.down + self.up]).suffix(40))
@@ -162,35 +174,47 @@ final class NetworkUsageService: ObservableObject {
 
     func runPing() {
         guard ping != .running else { return }
-        ping = .running
+        withAnimation(.easeOut(duration: 0.2)) { ping = .running }
         DispatchQueue.global(qos: .userInitiated).async {
             let text = ProcessUsageService.run("/sbin/ping", ["-n", "-c", "10", "-i", "0.2", "-t", "6", Self.pingHost]) ?? ""
             let result = Self.parsePing(text)
-            DispatchQueue.main.async { self.ping = result.map { .done($0) } ?? .failed("Sem resposta da internet.") }
+            DispatchQueue.main.async {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                    self.ping = result.map { .done($0) } ?? .failed("Sem resposta da internet.")
+                }
+            }
         }
     }
 
     static func parsePing(_ text: String) -> Ping? {
         var loss = 100.0, times: [Double] = []
+        var each = [Double?](repeating: nil, count: 10)
         for line in text.split(whereSeparator: \.isNewline) {
-            if line.contains("packet loss"), let part = line.split(separator: ",").first(where: { $0.contains("packet loss") }) {
+            if let seq = value(after: "icmp_seq=", in: line), let ms = value(after: "time=", in: line), each.indices.contains(Int(seq)) {
+                each[Int(seq)] = ms
+            } else if line.contains("packet loss"), let part = line.split(separator: ",").first(where: { $0.contains("packet loss") }) {
                 loss = Double(part.split(separator: "%")[0].trimmingCharacters(in: .whitespaces)) ?? 100
             } else if line.hasPrefix("round-trip"), let values = line.split(separator: "=").last {
                 times = values.split(separator: "/").compactMap { Double($0.trimmingCharacters(in: CharacterSet(charactersIn: " ms"))) }
             }
         }
         guard times.count == 4, loss < 100 else { return nil }
-        return Ping(average: times[1], jitter: times[3], loss: loss)
+        return Ping(average: times[1], jitter: times[3], loss: loss, times: each)
+    }
+
+    private static func value(after key: String, in line: Substring) -> Double? {
+        guard let r = line.range(of: key) else { return nil }
+        return Double(line[r.upperBound...].prefix { $0.isNumber || $0 == "." })
     }
 
     // MARK: - Velocidade
 
     func runSpeed() {
         guard speed != .running else { return }
-        speed = .running
+        withAnimation(.easeOut(duration: 0.2)) { speed = .running }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/networkQuality")
-        p.arguments = ["-c", "-M", "20"]
+        p.arguments = ["-c", "-M", "\(Int(Self.speedSeconds))"]
         let out = Pipe()
         p.standardOutput = out
         p.standardError = FileHandle.nullDevice
@@ -203,7 +227,10 @@ final class NetworkUsageService: ObservableObject {
             let result = Self.parseSpeed(data)
             DispatchQueue.main.async {
                 self.speedProcess = nil
-                self.speed = result.map { .done($0) } ?? .failed("Não deu para medir. Confira a conexão.")
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                    self.speed = result.map { .done($0) } ?? .failed("Não deu para medir. Confira a conexão.")
+                }
+                if result != nil { OrbeState.shared.cheer(for: 2.5) }
             }
         }
     }

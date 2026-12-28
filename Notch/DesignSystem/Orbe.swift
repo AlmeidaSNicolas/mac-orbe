@@ -27,6 +27,8 @@ struct OrbeFigure: View {
     var blinking = false
     /// Quanto ele está sendo esticado para baixo (0 a 1).
     var stretch: CGFloat = 0
+    /// Passada: de -1 a 1, levanta um pé e depois o outro.
+    var stride: CGFloat = 0
 
     var body: some View {
         let u = width / 100
@@ -48,8 +50,8 @@ struct OrbeFigure: View {
                 }
             }
             HStack(spacing: 14 * u) {
-                Capsule().fill(color).frame(width: 18 * u, height: 15 * u)
-                Capsule().fill(color).frame(width: 18 * u, height: 15 * u)
+                Capsule().fill(color).frame(width: 18 * u, height: 15 * u).offset(x: stride * 6 * u, y: -max(0, stride) * 7 * u)
+                Capsule().fill(color).frame(width: 18 * u, height: 15 * u).offset(x: -stride * 6 * u, y: -max(0, -stride) * 7 * u)
             }
         }
         .frame(width: width, height: 93 * u, alignment: .top)

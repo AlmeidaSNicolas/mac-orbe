@@ -15,17 +15,26 @@ struct PerformancePanel: View {
         HStack(spacing: 10) {
             VStack(spacing: 10) {
                 summary(.cpu, title: "Processador", value: system.metrics.cpu, tint: NotchColors.blue) {
-                    Sparkline(values: system.metrics.cpuHistory, tint: NotchColors.blue).frame(height: 40)
-                    Text(heat).font(NotchFont.micro()).foregroundStyle(NotchColors.textSecondary).lineLimit(1)
+                    HStack(alignment: .bottom, spacing: 10) {
+                        OrbeTreadmill(cpu: system.metrics.cpu).frame(width: 74, height: 56)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Sparkline(values: system.metrics.cpuHistory, tint: NotchColors.blue).frame(maxHeight: .infinity)
+                            Text(heat).font(NotchFont.micro()).foregroundStyle(NotchColors.textSecondary).lineLimit(1)
+                        }
+                    }
+                    .frame(height: 60)
                 }
+                .staggeredEntrance(0)
                 summary(.memory, title: "Memória", value: system.metrics.memory, tint: NotchColors.purple) {
-                    BarGauge(progress: system.metrics.memory, tint: NotchColors.purple, height: 6).padding(.vertical, 4)
-                    Text(memoryText).font(NotchFont.micro()).foregroundStyle(NotchColors.textSecondary).lineLimit(1)
+                    MemoryBlocks(used: system.metrics.memory, totalGB: system.metrics.memoryTotalGB / 1.073741824, groups: usage.groups)
+                        .frame(height: 34)
+                    Text(memoryText).font(NotchFont.micro()).foregroundStyle(NotchColors.textSecondary).lineLimit(1).padding(.top, 3)
                     Text(pressureText).font(NotchFont.micro()).foregroundStyle(pressureTint).lineLimit(1)
                 }
+                .staggeredEntrance(1)
             }
             .frame(width: 290)
-            CentralCard(padding: 0) { list }
+            CentralCard(padding: 0) { list }.staggeredEntrance(2)
         }
         .onAppear { system.beginViewing(); usage.beginViewing() }
         .onDisappear { system.endViewing(); usage.endViewing() }
@@ -33,7 +42,7 @@ struct PerformancePanel: View {
 
     private func summary<C: View>(_ m: Measure, title: String, value: Double, tint: Color, @ViewBuilder detail: () -> C) -> some View {
         let selected = measure == m
-        return Button { withAnimation(.easeOut(duration: 0.18)) { measure = m; opened = nil } } label: {
+        return Button { withAnimation(NetworkUsageService.listAnimation) { measure = m; opened = nil } } label: {
             CentralCard {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline) {
@@ -70,15 +79,15 @@ struct PerformancePanel: View {
             .frame(height: 22)
             .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 4)
             if usage.groups.isEmpty || (measure == .cpu && !usage.hasCPU) {
-                CentralNote(symbol: "gauge.with.dots.needle.33percent", text: "Medindo…")
+                CentralSkeleton()
             } else {
                 let groups = sorted
                 let top = max(measure == .cpu ? groups.first?.cpu ?? 0 : groups.first?.memory ?? 0, 0.000_1)
                 ScrollView {
-                    LazyVStack(spacing: 0) {
+                    VStack(spacing: 0) {
                         ForEach(groups) { g in
                             ProcessGroupRow(group: g, measure: measure, top: top, open: opened == g.id) {
-                                withAnimation(.easeOut(duration: 0.18)) { opened = opened == g.id ? nil : g.id }
+                                withAnimation(NetworkUsageService.listAnimation) { opened = opened == g.id ? nil : g.id }
                             }
                         }
                     }
@@ -130,7 +139,7 @@ private struct ProcessGroupRow: View {
     let toggle: () -> Void
     @State private var hovering = false
 
-    private var tint: Color { measure == .cpu ? NotchColors.blue : NotchColors.purple }
+    private var tint: Color { group.owner.color }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -138,9 +147,9 @@ private struct ProcessGroupRow: View {
                 HStack(spacing: 9) {
                     OwnerIcon(owner: group.owner)
                     Text(group.owner.name).font(NotchFont.body()).foregroundStyle(.white).lineLimit(1).frame(width: 170, alignment: .leading)
-                    BarGauge(progress: value(group.cpu, group.memory) / top, tint: tint, height: 5)
+                    BarGauge(progress: value(group.cpu, group.memory) / top, tint: tint, height: 8)
                     Text(text(group.cpu, group.memory)).font(NotchFont.digits(11, weight: .medium)).foregroundStyle(.white)
-                        .frame(width: 62, alignment: .trailing)
+                        .contentTransition(.numericText()).frame(width: 62, alignment: .trailing)
                     Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
                         .foregroundStyle(NotchColors.textSecondary)
                         .rotationEffect(.degrees(open ? 90 : 0))
@@ -173,6 +182,7 @@ private struct ProcessGroupRow: View {
                     }
                 }
                 .padding(.leading, 37).padding(.trailing, 24).padding(.bottom, 4)
+                .transition(.opacity.combined(with: .offset(y: -6)))
             }
         }
     }
