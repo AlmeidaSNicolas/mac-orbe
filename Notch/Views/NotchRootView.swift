@@ -160,11 +160,20 @@ struct CompactNotchView: View {
     /// Medidas de outra tela, quando o notch é repetido nela.
     var notchHeight: CGFloat?
     var closedWidth: CGFloat?
+    @ObservedObject private var settings = AppEnvironment.shared.settings
+    @ObservedObject private var usage = AppEnvironment.shared.usage
+
+    private func notchOrbe(_ height: CGFloat) -> some View {
+        StyledOrbe(width: min(20, height - 12))
+            .frame(width: NotchSpacing.usageRing, height: height)
+            .accessibilityHidden(true)
+    }
 
     var body: some View {
         let side = NotchSpacing.compactSide
         let height = notchHeight ?? manager.metrics.notchHeight
         HStack(spacing: 0) {
+            Color.clear.frame(width: manager.orbeSlot)
             UsageCompactSide(leading: true, height: height)
             if let a = activities.primary {
                 a.leading.frame(width: side - 8, height: height - 8).padding(.leading, 6).id(a.id)
@@ -174,6 +183,10 @@ struct CompactNotchView: View {
                 a.trailing.frame(width: side - 8, height: height - 8).padding(.trailing, 6).id(a.id)
             }
             UsageCompactSide(leading: false, height: height)
+                .overlay(alignment: .trailing) {
+                    if settings.orbeInNotch, manager.orbeSlot == 0 { notchOrbe(height) }
+                }
+            if manager.orbeSlot > 0 { notchOrbe(height) }
         }
         .frame(height: height)
         .allowsHitTesting(false)
