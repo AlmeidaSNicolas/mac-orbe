@@ -316,6 +316,7 @@ private struct AppearanceSection: View {
 private struct OrbeSection: View {
     @ObservedObject private var settings = AppEnvironment.shared.settings
     @State private var preview = OrbeMode.none
+    @ObservedObject private var state = OrbeState.shared
 
     var body: some View {
         Section("Visual") {
@@ -355,8 +356,18 @@ private struct OrbeSection: View {
                 ForEach([OrbeMode.dnd, .work, .personal]) { Text($0.title).tag($0.rawValue) }
             }
             Text("Depois de 2 minutos sem mexer no Mac, o Orbe tira uma soneca.")
-            Text("No automático, para ele mudar com o foco: Ajustes do Sistema > Foco > escolha o foco > Filtros de foco > Adicionar > Mac Orbe, e escolha o modo. Em alguns Macs o macOS não avisa o app; nesse caso, escolha o modo aqui em cima.")
-                .font(.caption).foregroundStyle(.secondary)
+            if state.systemFocus == nil {
+                Text("Para o Orbe acompanhar o foco sozinho, ligue o Mac Orbe em Acesso Total ao Disco e reabra o app. Ele só lê o registro de qual foco está ligado.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button("Abrir Acesso Total ao Disco…") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            } else {
+                Text("No automático, o Orbe acompanha o foco do macOS: Não perturbe, Trabalho e Pessoal.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 
