@@ -19,9 +19,13 @@ struct Contributor: Identifiable {
     static let all: [Contributor] = [
         Contributor(
             name: "Nicolas Almeida",
-            work: "Fez a automação que compila e publica cada versão e corrigiu o ícone.",
+            work: "Fez o aviso de versão nova, a automação que compila e publica cada versão e corrigiu o ícone.",
             linkedIn: "https://www.linkedin.com/in/nicolas-almeida-/",
             gitHub: "https://github.com/AlmeidaSNicolas"),
+        Contributor(
+            name: "Lucas Canto",
+            work: "Fez a capa do álbum aparecer sozinha no player.",
+            gitHub: "https://github.com/eulucaslim"),
     ]
 }
 

@@ -49,6 +49,11 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
+**New in 0.5.0**
+
+- **Album cover with no setup:** with Spotify or Apple Music open, the cover, the song name and the controls show up in the panel right away. The first time, macOS asks if Mac Orbe can control the music app. To turn it off, go to **Settings > Widgets**. Made by [Lucas Canto](https://github.com/eulucaslim).
+- **New version alert:** turn it on in **Settings > General ("Geral") > Updates ("Atualizações")** and Orbe tells you in the notch when a new version is out, with a button that opens the download page. It never downloads or installs anything by itself, and it is off by default. Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+
 **New in 0.4.0**
 
 - **Screenshots, the easy way:** press `⇧⌘S`, drag an area and let go. The screenshot flies up to the notch, already copied, so you just paste with `⌘V`. Click a window to grab only that window, or press Space for the whole screen. Prefer other keys? Change them in **Settings > Shortcuts** ("Atalhos").
@@ -270,6 +275,11 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 | **Arquivos** | Bandeja de arquivos, histórico da área de transferência (desligado até você ligar) e espelho da câmera |
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
+
+**Novidades da 0.5.0**
+
+- **Capa do álbum sem configurar nada:** com o Spotify ou o Apple Music aberto, a capa, o nome da música e os controles já aparecem no painel. Na primeira vez o macOS pergunta se o Mac Orbe pode controlar o aplicativo de música. Para desligar, vá em **Configurações > Widgets**. Feito por [Lucas Canto](https://github.com/eulucaslim).
+- **Aviso de versão nova:** ligue em **Configurações > Geral > Atualizações** e o Orbe avisa no notch quando sair uma versão nova, com um botão que abre a página de download. Ele não baixa nem instala nada sozinho e vem desligado. Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 
 **Novidades da 0.4.0**
 
