@@ -49,6 +49,10 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
+**New in 0.7.0**
+
+- **Codex, Antigravity and Grok usage in the notch:** besides Claude Code, the ring and the "Uso dos agentes" widget show how much of your plan you have used in these three tools. It is off by default: turn each one on in **Settings > Widgets**. Made by [Lucas Canto](https://github.com/eulucaslim).
+
 **New in 0.6.0**
 
 - **Claude Code usage in the notch:** a ring at the edge of the notch fills up as you use the 5-hour window of your plan, and the "Uso dos agentes" widget shows the 5-hour and weekly percentages with the renewal time. It is off by default: turn it on in **Settings > Widgets**. It works on paid plans, uses no network and reads no conversations. Made by [Lucas Canto](https://github.com/eulucaslim).
@@ -283,6 +287,10 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 | **Arquivos** | Bandeja de arquivos, histórico da área de transferência (desligado até você ligar) e espelho da câmera |
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
+
+**Novidades da 0.7.0**
+
+- **Uso do Codex, Antigravity e Grok no notch:** além do Claude Code, o anel e o widget "Uso dos agentes" mostram quanto do plano você já usou nessas três ferramentas. Vem desligado: ligue cada uma em **Configurações > Widgets**. Feito por [Lucas Canto](https://github.com/eulucaslim).
 
 **Novidades da 0.6.0**
 
