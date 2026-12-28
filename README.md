@@ -208,7 +208,7 @@ The statuses are `running`, `processing`, `waiting`, `done` and `error`. For a l
 
 To connect Claude Code with its official hooks, see [`Documentation/AGENTES.md`](Documentation/AGENTES.md).
 
-To keep an eye on your Claude Code plan limits in the notch, turn on your accounts in **Settings > Widgets > Agent usage ("Uso dos agentes")**.
+To keep an eye on your Claude Code, Codex, Antigravity and Grok plan limits in the notch, turn them on in **Settings > Widgets > Agent usage ("Uso dos agentes")**.
 
 ## Privacy
 
@@ -222,6 +222,7 @@ To keep an eye on your Claude Code plan limits in the notch, turn on your accoun
   - the Spotify album cover, while music is on;
   - your question to ChatGPT, sent to OpenAI through Codex, if you choose to get answers in the notch;
   - the pull request list from GitHub, every 5 minutes, if you add a repository;
+  - your plan usage, checked by the Codex, Antigravity or Grok tool itself every 15 minutes, only if you turn it on;
   - the new version check on GitHub, only if you turn it on in Settings or ask for it.
 
 ## Known limits
@@ -395,7 +396,7 @@ Para um comando demorado, coloque `Scripts/orbe` na frente:
 ./Scripts/orbe npm run build
 ```
 
-Para acompanhar no notch o limite do seu plano no Claude Code, ligue as contas em **Configurações > Widgets > Uso dos agentes**.
+Para acompanhar no notch o limite do seu plano no Claude Code, Codex, Antigravity e Grok, ligue cada um em **Configurações > Widgets > Uso dos agentes**.
 
 Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`](Documentation/AGENTES.md). A arquitetura e as medições estão em [`Documentation/MANUTENCAO.md`](Documentation/MANUTENCAO.md).
 
@@ -411,6 +412,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
   - a capa do álbum do Spotify, quando a música está ativa;
   - a sua pergunta ao ChatGPT, enviada à OpenAI pelo Codex, se você escolher responder no notch;
   - a lista de pull requests do GitHub, a cada 5 minutos, se você cadastrar um repositório;
+  - o uso do seu plano, consultado pela própria ferramenta do Codex, Antigravity ou Grok a cada 15 minutos, só se você ligar;
   - a consulta de versão nova no GitHub, só se você ligar ou pedir nos Ajustes.
 
 ## Limites conhecidos

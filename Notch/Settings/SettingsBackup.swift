@@ -26,8 +26,8 @@ enum SettingsBackup {
         Mirror(reflecting: settings).children.compactMap { ($0.value as? AnyStored)?.key }
     }
 
-    /// Ligar uma conta muda o settings.json dela, então a escolha não viaja para outro Mac.
-    private static let localKeys: Set<String> = ["usageAccounts"]
+    /// Ligar uma conta muda o settings.json dela, e ligar um agente usa a internet: a escolha não viaja para outro Mac.
+    private static let localKeys: Set<String> = ["usageAccounts", "usageAgents"]
 
     private static func portableKeys(of settings: AppSettings) -> [String] {
         keys(of: settings).filter { !localKeys.contains($0) }
@@ -100,7 +100,7 @@ struct BackupSection: View {
         } header: {
             Text("Backup das configurações")
         } footer: {
-            Text("O arquivo guarda as preferências e as páginas de widgets, para levar a outro Mac ou voltar atrás depois de mexer. Não inclui notas, arquivos da bandeja, histórico copiado, atalhos de teclado nem as contas do Claude Code ligadas.")
+            Text("O arquivo guarda as preferências e as páginas de widgets, para levar a outro Mac ou voltar atrás depois de mexer. Não inclui notas, arquivos da bandeja, histórico copiado, atalhos de teclado nem os agentes ligados em Uso dos agentes.")
         }
         .confirmationDialog("Restaurar todas as configurações ao padrão?", isPresented: $confirmRestore) {
             Button("Restaurar padrão", role: .destructive) {

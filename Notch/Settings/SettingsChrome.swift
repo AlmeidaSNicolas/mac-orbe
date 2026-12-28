@@ -45,7 +45,7 @@ extension SettingsSection {
         case .appearance: return "tema cor destaque vidro liquid glass desfoque curvatura sombra escala largura medidores"
         case .interactions: return "mouse passar clique abrir fechar prévia trackpad gestos tátil brilho som volume fixar"
         case .animations: return "velocidade elasticidade intensidade movimento reduzido transições"
-        case .widgets: return "música spotify apple music dança ritmo calendário reuniões temporizador pomodoro download água pausa humor fone bluetooth pull request github chatgpt codex bateria claude uso limite porcentagem"
+        case .widgets: return "música spotify apple music dança ritmo calendário reuniões temporizador pomodoro download água pausa humor fone bluetooth pull request github chatgpt codex bateria claude uso limite porcentagem antigravity grok"
         case .hotkeys: return "atalhos teclado teclas print captura tela screenshot"
         case .privacy: return "permissões câmera calendário automação área de transferência histórico agentes notificações dados apagar"
         case .performance: return "bateria econômico métricas frequência desempenho"

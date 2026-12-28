@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import ServiceManagement
+import Combine
 
 /// Reúne os serviços do aplicativo. Tudo roda localmente, sem conta e sem servidor externo.
 final class AppEnvironment {
@@ -35,6 +36,7 @@ final class AppEnvironment {
     let screenshots: ScreenshotService
     let hotkeys = HotKeyManager()
     private var statusItem: StatusItemController?
+    private var panelOpening: AnyCancellable?
     private var settingsWindow: NSWindow?
 
     private init() {
@@ -70,6 +72,8 @@ final class AppEnvironment {
         agents.start()
         usage.onVisible = { [weak self] in self?.manager.refreshBaseState() }
         usage.start()
+        panelOpening = manager.$state.removeDuplicates().filter { $0 == .expanding }
+            .sink { [weak self] _ in self?.usage.refreshAgents(olderThan: 2 * 60) }
         badges.start()
         audio.start()
         updates.start()

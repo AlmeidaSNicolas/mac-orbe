@@ -139,6 +139,8 @@ final class AppSettings: ObservableObject {
     @Stored("agentsPort") var agentsPort = 47821
     /// Contas do Claude Code cujo uso aparece no notch. Vazio = nenhum settings.json é tocado.
     @Stored("usageAccounts") var usageAccounts: [String] = []
+    /// Outros agentes cujo uso aparece no notch. Vazio = nenhum comando deles é executado.
+    @Stored("usageAgents") var usageAgents: [String] = []
     @Stored("pauseMusicOnCalls") var pauseMusicOnCalls = false
     @Stored("pauseMusicOnVideo") var pauseMusicOnVideo = false
     @Stored("resumeMusicAfter") var resumeMusicAfter = true

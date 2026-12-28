@@ -37,7 +37,7 @@ extension WidgetKind {
         case .timer: return "Pomodoro e contagem regressiva."
         case .notes: return "Anotações rápidas."
         case .agents: return "O que os agentes de código estão fazendo."
-        case .usage: return "Quanto do limite do Claude Code você já usou."
+        case .usage: return "Quanto do limite dos seus agentes de código você já usou."
         case .claude: return "Atalho para o Claude."
         case .chatgpt: return "Atalho e perguntas para o ChatGPT."
         case .whatsapp: return "Atalho para o WhatsApp."
