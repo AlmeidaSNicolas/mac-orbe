@@ -5,14 +5,14 @@ import AppIntents
 /// Olhos que um visual ou um modo impõem. Sem nada, valem os do humor.
 enum OrbeEyes: Equatable { case happy, shut, heavy, wired }
 
-enum OrbeAccessory: Equatable { case none, phones, glasses, hoodie, hardHat, magnifier }
+enum OrbeAccessory: Equatable { case none, phones, glasses, hoodie, hardHat, magnifier, energyDrink }
 
 /// Selo no canto do Orbe que diz em que modo o Mac está.
 enum OrbeSign: Equatable { case none, moon, work, heart, zzz }
 
 /// Visuais que já vêm prontos.
 enum OrbeLook: String, CaseIterable, Identifiable {
-    case original, dj, dev, backend, devops, qa
+    case original, dj, dev, backend, devops, qa, fullstack
     var id: String { rawValue }
 
     var title: String {
@@ -23,6 +23,7 @@ enum OrbeLook: String, CaseIterable, Identifiable {
         case .backend: return "Backend"
         case .devops: return "DevOps"
         case .qa: return "QA"
+        case .fullstack: return "Fullstack"
         }
     }
 
@@ -34,6 +35,7 @@ enum OrbeLook: String, CaseIterable, Identifiable {
         case .backend: return Color(hex: 0x5B6478)
         case .devops: return Color(hex: 0x4C9DFF)
         case .qa: return Color(hex: 0xFF7AA2)
+        case .fullstack: return Color(hex: 0x2EC4B6)
         }
     }
 
@@ -45,6 +47,7 @@ enum OrbeLook: String, CaseIterable, Identifiable {
         case .backend: return .hoodie
         case .devops: return .hardHat
         case .qa: return .magnifier
+        case .fullstack: return .energyDrink
         }
     }
 }
@@ -92,6 +95,8 @@ struct OrbeStyle {
         accessory = look.accessory
         // O sorriso do DJ só vale parado, para não esconder o humor (ocupado, sono, calor).
         eyes = look == .dj && mood == .idle ? .happy : nil
+        // O Fullstack está sempre com o café e o energético; o Backend só pega o café para trabalhar.
+        coffee = look == .fullstack
         switch mode {
         case .none: break
         case .dnd:
@@ -99,6 +104,7 @@ struct OrbeStyle {
             sign = .moon
         case .work:
             sign = .work
+            if look == .backend { coffee = true }
             if look == .dev {
                 eyes = .wired
                 coffee = true
@@ -109,6 +115,7 @@ struct OrbeStyle {
         case .sleep:
             color = Color(hex: 0x4C9DFF)
             accessory = .none
+            coffee = false
             eyes = .shut
             sign = .zzz
         }
@@ -146,6 +153,7 @@ struct OrbeExtrasLayer: View {
             case .hoodie: hoodie
             case .hardHat: hardHat
             case .magnifier: magnifier
+            case .energyDrink: energyDrink
             }
             if style.coffee {
                 Image(systemName: "cup.and.saucer.fill")
@@ -248,6 +256,20 @@ struct OrbeExtrasLayer: View {
                 .font(.system(size: 18 * u, weight: .bold))
                 .foregroundStyle(dark)
                 .position(x: 22 * u, y: 66 * u)
+        }
+    }
+
+    /// Latinha de energético, do lado oposto ao café.
+    private var energyDrink: some View {
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 4 * u).fill(Color(hex: 0x1C1C24))
+                .frame(width: 20 * u, height: 32 * u).position(x: 11 * u, y: 68 * u)
+            Capsule().fill(Color(hex: 0xC9CED8))
+                .frame(width: 18 * u, height: 5 * u).position(x: 11 * u, y: 52 * u)
+            Image(systemName: "bolt.fill")
+                .font(.system(size: 17 * u, weight: .bold))
+                .foregroundStyle(Color(hex: 0xC6FF3D))
+                .position(x: 11 * u, y: 69 * u)
         }
     }
 
