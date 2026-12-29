@@ -52,7 +52,7 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 **New in 0.8.1**
 
-- **Four new Orbe looks:** Backend, DevOps, QA and Fullstack, in **Settings > Orbe**. Backend grabs a coffee at work; Fullstack always has coffee and an energy drink.
+- **Three new Orbe looks:** Backend, DevOps and QA, in **Settings > Orbe**. Backend grabs a coffee at work.
 - **Orbe follows your Focus:** Do Not Disturb, Work and Personal change him on their own. It needs Full Disk Access. You can also pick the mode by hand in **Settings > Orbe**, or with the links `macorbe://modo/trabalho`, `naoperturbe`, `pessoal` and `auto` (handy in the Shortcuts app).
 - **Claude limit for the whole account:** the number now includes what you use on the website and app, not only in the terminal.
 
@@ -314,7 +314,7 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 
 **Novidades da 0.8.1**
 
-- **Quatro visuais novos do Orbe:** Backend, DevOps, QA e Fullstack, em **Configurações > Orbe**. O Backend pega um café no trabalho; o Fullstack está sempre com café e energético.
+- **Três visuais novos do Orbe:** Backend, DevOps e QA, em **Configurações > Orbe**. O Backend pega um café no trabalho.
 - **O Orbe acompanha o seu foco:** Não perturbe, Trabalho e Pessoal mudam o jeito dele sozinhos. Precisa de Acesso Total ao Disco. Também dá para escolher o modo à mão em **Configurações > Orbe**, ou com os links `macorbe://modo/trabalho`, `naoperturbe`, `pessoal` e `auto` (úteis no app Atalhos).
 - **Limite do Claude da conta inteira:** o número agora conta também o uso pelo site e pelo app, não só pelo terminal.
 
